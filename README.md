@@ -15,12 +15,11 @@ A woman 8 months pregnant says: "Do din se sar mein bahut dard hai, pair sooj ga
 ## What the app does
 
 1. **Consent** by voice ("haan" / "nahi").
-2. **Her words**: the woman speaks in Hindi. Live transcript, danger words highlighted as they are heard.
-3. **ASHA findings**: "BP 150 by 100, dono pairon mein sujan, weight 62 kilo". Each finding is written onto a ruled register page as it is recognised.
-4. **Read-back and correction**: the app reads the values aloud and asks "Sahi hai?". The ASHA says "haan" or corrects by voice ("Nahi, BP 140 by 100"). Impossible values (BP 1500, weight 600) are rejected with a spoken re-ask.
-5. **Danger check** by a deterministic rules engine (not AI): red, amber or green, with the exact reason.
-6. **Follow-up questions** spoken one by one, answered by voice; the record and alert update.
-7. **Referral slip** in Hindi and English (print or save as PDF), 108 call button, and a daily summary with the visit in register format.
+2. **Speak**: the woman describes her problems in Hindi, then the ASHA says what she found ("BP 150 by 100, dono pairon mein sujan, weight 62 kilo"), all on one screen. Danger words are highlighted live and each finding is written onto the register as it is recognised. When the talking stops, the app moves on by itself.
+3. **Check: read-back and correction**: the app reads the values aloud and asks "Sahi hai?". The ASHA says "haan" or corrects by voice ("Nahi, BP 140 by 100"). Impossible values (BP 1500, weight 600) are rejected with a spoken re-ask.
+4. **Danger check** by a deterministic rules engine (not AI): red, amber or green, with the exact reason.
+5. **Follow-up questions** spoken one by one, answered by voice; the record and alert update.
+6. **Referral slip** in Hindi and English (print or save as PDF), 108 call button, and a daily summary with the visit in register format.
 
 Around the visit:
 
@@ -50,6 +49,10 @@ Tests (rules engine and Hindi parsing):
 ```bash
 npm test
 ```
+
+### One-tap demo
+
+After **Try the demo**, press **▶ Watch the demo** on the map. Sunita's whole visit plays by itself in about 40 seconds: consent, speech, check, red alert, follow-up questions and the referral slip.
 
 ### Demo without a microphone
 

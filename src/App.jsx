@@ -24,6 +24,7 @@ export default function App() {
   const [record, setRecord] = useState(null);
   const [visits, setVisits] = useState(loadVisits);
   const [aiKeySet, setAiKeySet] = useState(false);
+  const [auto, setAuto] = useState(false);
   const patient = PATIENTS.find((p) => p.id === patientId);
 
   useEffect(() => { saveVisits(visits); }, [visits]);
@@ -41,8 +42,10 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  const go = (s) => { window.speechSynthesis?.cancel(); setScreen(s); };
+  const go = (s) => { window.speechSynthesis?.cancel(); if (TABBED.includes(s)) setAuto(false); setScreen(s); };
   const open = (id) => { setPatientId(id); go('visit'); };
+  // One-tap demo: Sunita's whole visit plays by itself.
+  const demo = () => { open(PATIENTS[0].id); setAuto(true); };
   const tabbed = login && TABBED.includes(screen);
 
   return (
@@ -56,8 +59,8 @@ export default function App() {
         <ol className="intro-steps">
           <li><span>Pick <b>English</b> at the top if you like, then press <b>Try the demo</b>.</span></li>
           <li><span>The village map opens. Pink pins are pregnant women, blue are children due for vaccines, purple are BP or sugar follow-ups.</span></li>
-          <li><span>Tap <b>Start visit</b> for Sunita Devi, allow recording, then press the mic or <b>▶ Sample</b>.</span></li>
-          <li><span>Confirm, then see the danger check, follow-up questions and referral slip.</span></li>
+          <li><span>Press <b>▶ Watch the demo</b> to see a whole visit play by itself in about a minute.</span></li>
+          <li><span>Or press <b>Start visit</b>, then the mic: consent, speak, check. The danger check, follow-up questions and referral slip follow.</span></li>
         </ol>
         <p className="intro-foot">Live voice needs Chrome or Edge and microphone access. No keys, no sign-up, all data stays in this browser.<br />Decision support only, not a diagnosis.</p>
         <p className="intro-foot">Dr Amith Paruchuri, MBBS, AIIMS New Delhi · <a href="https://github.com/Amith-paruchuri/ashavaani">Source on GitHub</a></p>
@@ -65,19 +68,20 @@ export default function App() {
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
         <div className="app-scroll" ref={mainRef}>
         {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
-        {login && screen === 'map' && <MapHome visits={visits} onOpen={open} />}
+        {login && screen === 'map' && <MapHome visits={visits} onOpen={open} onDemo={demo} />}
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
         {login && screen === 'portals' && <Portals visits={visits} />}
         {login && screen === 'settings' && (
           <Settings ui={ui} onUi={setUi} langs={langs} onLangs={setLangs} aiKeySet={aiKeySet} onLogout={() => { saveLogin(null); setLogin(null); }} />
         )}
         {login && screen === 'visit' && patient && (
-          <Visit patient={patient} onBack={() => go('map')} onDone={(r) => { setRecord(r); go('alert'); }} />
+          <Visit patient={patient} auto={auto} onBack={() => go('map')} onDone={(r) => { setRecord(r); go('alert'); }} />
         )}
         {login && screen === 'alert' && patient && record && (
           <Alert
             patient={patient}
             record={record}
+            auto={auto}
             onBack={() => go('visit')}
             onSave={(r, ev) => { setVisits((v) => ({ ...v, [patient.id]: { level: ev.level, record: r, at: Date.now() } })); go('map'); }}
           />

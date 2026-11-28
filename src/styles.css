@@ -158,7 +158,9 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .next-visit { display: flex; flex-direction: column; gap: 4px; }
 .next-kicker { font-size: 13px; font-weight: 700; color: var(--marigold); }
 .next-name { font-size: 22px; color: var(--ink); }
-.next-visit .btn { margin: 8px 0 4px; }
+.next-acts { display: grid; grid-template-columns: 1.3fr 1fr; gap: 8px; margin: 8px 0 4px; }
+.next-acts .btn { padding-left: 8px; padding-right: 8px; }
+.center-btn { display: block; margin: 8px auto 0; }
 .house-acts { display: flex; align-items: center; gap: 10px; }
 .house-x { border: 0; background: var(--paper); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; color: var(--muted); }
 .leaflet-control-attribution { font-size: 10px; }

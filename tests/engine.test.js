@@ -56,3 +56,9 @@ test('impossible values are flagged and corrections apply', () => {
 test('severe BP alone is red', () => {
   assert.equal(evaluate(buildRecord({ ashaText: 'BP 164 by 112' })).level, 'red');
 });
+
+test('answering no to a follow-up moves to the next question', () => {
+  let r = buildRecord({ ashaText: 'BP 150 by 100' });
+  for (let i = 0; i < 4; i++) r = answerFollowup(r, evaluate(r).followups[0].key, false);
+  assert.equal(evaluate(r).followups.length, 0);
+});

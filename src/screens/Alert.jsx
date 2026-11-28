@@ -11,7 +11,7 @@ import { useT } from '../lib/i18n.js';
 const LEVEL_WORD = { red: 'खतरे का संकेत', amber: 'ध्यान दीजिए', green: 'सब ठीक लग रहा है' };
 const LEVEL_EN = { red: 'Danger sign', amber: 'Needs a recheck', green: 'No danger sign found' };
 
-export default function Alert({ patient, record: initial, onSave, onBack }) {
+export default function Alert({ patient, record: initial, onSave, onBack, auto }) {
   const t = useT();
   const [record, setRecord] = useState(initial);
   const [showReferral, setShowReferral] = useState(false);
@@ -39,6 +39,16 @@ export default function Alert({ patient, record: initial, onSave, onBack }) {
     if (NO.test(text)) answer(false);
     else if (YES.test(text)) answer(true);
   };
+
+  // "Watch the demo": answer the first question yes and the rest no, then open the referral slip.
+  const answered = useRef(0);
+  useEffect(() => {
+    if (!auto) return;
+    const id = q
+      ? setTimeout(() => answer(answered.current++ === 0), 3500)
+      : setTimeout(() => setShowReferral(true), 3000);
+    return () => clearTimeout(id);
+  }, [auto, q]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleMic = () => (sp.listening ? sp.stop() : sp.start(onVoice));
   const save = () => { sp.stop(); onSave(record, ev); };

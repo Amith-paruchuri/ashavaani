@@ -89,7 +89,7 @@ export function evaluate(record) {
 export function pendingFollowups(record) {
   if (!raisedBP(record)) return [];
   return FOLLOWUPS.hypertension.filter((q) => {
-    if (q.key === 'faceSwelling') return !faceOrHandSwelling(record) && !record.answered?.faceSwelling;
+    if (q.key === 'faceSwelling') return !faceOrHandSwelling(record) && !('faceSwelling' in (record.answered || {}));
     return !answered(record, q.key);
   });
 }

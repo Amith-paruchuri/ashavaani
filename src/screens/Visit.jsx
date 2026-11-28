@@ -8,21 +8,18 @@ import { useT } from '../lib/i18n.js';
 
 const STEPS = [
   { id: 'consent', hi: 'अनुमति', en: 'Consent' },
-  { id: 'mahila', hi: 'महिला की बात', en: "Woman's words" },
-  { id: 'asha', hi: 'ASHA की जाँच', en: 'Your findings' },
-  { id: 'confirm', hi: 'पुष्टि', en: 'Confirm' },
+  { id: 'speak', hi: 'बोलिए', en: 'Speak' },
+  { id: 'confirm', hi: 'जाँचिए', en: 'Check' },
 ];
 
 const PROMPTS = {
   consent: (p) => `${p.name.split(' ')[0]} जी की विज़िट शुरू। क्या परिवार रिकॉर्डिंग की अनुमति देता है?`,
-  mahila: () => 'अब महिला अपनी तकलीफ़ अपनी भाषा में बताएँ।',
-  asha: () => 'आपने क्या देखा? बोलिए।',
+  speak: (p, c) => (c ? 'पहले महिला अपनी तकलीफ़ बताएँ, फिर आप अपनी जाँच बोलिए।' : 'आपने क्या देखा? बोलिए।'),
 };
 
 const PROMPTS_EN = {
   consent: (p) => `Starting ${p.name.split(' ')[0]}'s visit. Does the family consent to recording?`,
-  mahila: () => 'Let the woman describe her problems in her own words.',
-  asha: () => 'What did you find? Speak.',
+  speak: (p, c) => (c ? 'Let her describe her problems, then speak your findings.' : 'What did you find? Speak.'),
 };
 
 const LOW_CONFIDENCE = 0.3;
@@ -47,9 +44,11 @@ function readBack(r) {
   return parts.length ? `${parts.join(', ')}। सही है?` : 'कुछ दर्ज नहीं हुआ। दोबारा बोलिए।';
 }
 
-export default function Visit({ patient, onBack, onDone }) {
+// One listening step: she talks, then the ASHA talks. It moves to Check by itself when the talking stops.
+export default function Visit({ patient, onBack, onDone, auto }) {
   const t = useT();
   const [step, setStep] = useState('consent');
+  const [consented, setConsented] = useState(true);
   const [womanText, setWomanText] = useState('');
   const [ashaText, setAshaText] = useState('');
   const [record, setRecord] = useState(null);
@@ -68,14 +67,14 @@ export default function Visit({ patient, onBack, onDone }) {
 
   // Speak each step's prompt once when the step opens.
   useEffect(() => {
-    if (PROMPTS[step] && !spoken.current[step]) { spoken.current[step] = true; speak(PROMPTS[step](patient)); }
+    if (PROMPTS[step] && !spoken.current[step]) { spoken.current[step] = true; speak(PROMPTS[step](patient, consented)); }
     if (step === 'confirm' && record) {
       if (record.issues.length) {
         const i = record.issues[0];
         speak(`${FIELD_HI[i.field]} ${i.value} सही नहीं लगता। फिर से बोलिए।`);
       } else speak(readBack(record));
     }
-  }, [step, record, patient]);
+  }, [step, record, patient, consented]);
 
   const appendTo = (setter) => (text, conf) => {
     if (conf < LOW_CONFIDENCE || !text) { speak('आवाज़ साफ़ नहीं आई, दोबारा बोलिए।'); flash(t('आवाज़ साफ़ नहीं आई, दोबारा बोलिए', 'Unclear audio, please repeat')); return; }
@@ -106,31 +105,56 @@ export default function Visit({ patient, onBack, onDone }) {
 
   const handleConsent = (text) => {
     sp.stop();
-    if (NO.test(text)) { setStep('asha'); flash(t('रिकॉर्डिंग नहीं होगी', 'Skipping patient recording')); }
-    else if (YES.test(text)) setStep('mahila');
+    if (NO.test(text)) consent(false);
+    else if (YES.test(text)) consent(true);
   };
+  const consent = (yes) => {
+    setConsented(yes);
+    if (!yes) flash(t('रिकॉर्डिंग नहीं होगी', 'Skipping patient recording'));
+    setStep('speak');
+  };
+  // Without consent nothing she says is kept; everything goes in as the ASHA's findings.
+  const setText = consented ? setWomanText : setAshaText;
 
   const toggleMic = () => {
     if (sp.listening) { sp.stop(); return; }
     if (step === 'consent') sp.start(handleConsent);
-    if (step === 'mahila') sp.start(appendTo(setWomanText));
-    if (step === 'asha') sp.start(appendTo(setAshaText));
+    if (step === 'speak') sp.start(appendTo(setText));
     if (step === 'confirm') sp.start(handleConfirmSpeech);
   };
 
   // Scripted narration for demos and for anyone without a microphone or Hindi.
   const playSample = async () => {
     setPlaying(true);
-    if (step === 'mahila') await streamText(patient.sample.woman, setWomanText);
-    if (step === 'asha') await streamText(patient.sample.asha, setAshaText);
+    if (consented) await streamText(patient.sample.woman, setWomanText);
+    await streamText(patient.sample.asha, setAshaText);
     setPlaying(false);
+    sampleDone.current = true;
   };
+
+  // Auto-advance: when the mic stops or the sample ends and something was said, go to Check.
+  const sampleDone = useRef(false);
+  const wasListening = useRef(false);
+  useEffect(() => {
+    const stopped = (wasListening.current && !sp.listening) || (sampleDone.current && !playing);
+    wasListening.current = sp.listening;
+    if (step === 'speak' && stopped && (womanText || ashaText)) { sampleDone.current = false; goConfirm(); }
+  }, [sp.listening, playing]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // "Watch the demo": consent, sample, confirm, all on their own.
+  useEffect(() => {
+    if (!auto) return;
+    const ids = [];
+    if (step === 'consent') ids.push(setTimeout(() => consent(true), 2500));
+    if (step === 'speak' && !womanText && !ashaText) ids.push(setTimeout(playSample, 1800));
+    if (step === 'confirm' && record && !record.issues.length) ids.push(setTimeout(finish, 4500));
+    return () => ids.forEach(clearTimeout);
+  }, [auto, step, record]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submitTyped = (e) => {
     e.preventDefault();
     if (!typed.trim()) return;
-    if (step === 'mahila') appendTo(setWomanText)(typed.trim(), 1);
-    if (step === 'asha') appendTo(setAshaText)(typed.trim(), 1);
+    if (step === 'speak') appendTo(setText)(typed.trim(), 1);
     if (step === 'confirm') handleConfirmSpeech(typed.trim());
     setTyped('');
   };
@@ -161,20 +185,16 @@ export default function Visit({ patient, onBack, onDone }) {
               <p className="big-q">{t(PROMPTS.consent(patient), PROMPTS_EN.consent(patient))}</p>
               {t(<p className="muted">Does the family consent to recording the woman's words?</p>, null)}
               <div className="row">
-                <button className="btn btn-go" onClick={() => setStep('mahila')}>{t('हाँ, अनुमति है', 'Yes, consent given')}</button>
-                <button className="btn btn-quiet" onClick={() => setStep('asha')}>{t('नहीं', 'No')}</button>
+                <button className="btn btn-go" onClick={() => consent(true)}>{t('हाँ, अनुमति है', 'Yes, consent given')}</button>
+                <button className="btn btn-quiet" onClick={() => consent(false)}>{t('नहीं', 'No')}</button>
               </div>
             </div>
           )}
 
-          {(step === 'mahila' || step === 'asha') && (
+          {step === 'speak' && (
             <>
-              <p className="big-q">{t(PROMPTS[step](), PROMPTS_EN[step]())}</p>
-              {step === 'mahila' ? (
-                <Transcript live={sp.listening || playing} who={t('महिला की बात', 'In her words')} text={womanText} interim={sp.interim} placeholder={t('माइक दबाइए और महिला को बोलने दीजिए', 'Press the mic and let her speak')} />
-              ) : (
-                <Transcript live={sp.listening || playing} who={t('ASHA की जाँच', 'Your findings')} text={ashaText} interim={sp.interim} placeholder={t('जैसे: "बीपी 150 बाय 100, पैरों में सूजन"', 'Like: "BP 150 by 100, pairon mein sujan"')} />
-              )}
+              <p className="big-q">{t(PROMPTS.speak(patient, consented), PROMPTS_EN.speak(patient, consented))}</p>
+              <Transcript live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={[womanText, ashaText].filter(Boolean).join(', ')} interim={sp.interim} placeholder={t('माइक दबाइए और बोलिए, जैसे: "सिर में दर्द है... बीपी 150 बाय 100"', 'Press the mic and talk, like: "sar mein dard hai... BP 150 by 100"')} />
               <Register record={live} compact />
             </>
           )}
@@ -187,6 +207,7 @@ export default function Visit({ patient, onBack, onDone }) {
               )}
               <Register record={record} />
               <p className="muted center">{t('"हाँ" बोलिए, या गलती बोलकर ठीक कीजिए: "नहीं, BP 140 बाय 100"', 'Say "haan", or correct by voice: "Nahi, BP 140 by 100"')}</p>
+              <button className="btn btn-quiet small center-btn" onClick={() => { setRecord(null); setStep('speak'); }}>＋ {t('और बोलिए', 'Add more')}</button>
             </>
           )}
         </motion.div>
@@ -202,7 +223,7 @@ export default function Visit({ patient, onBack, onDone }) {
         )}
         <div className="dock-row">
           <div className="dock-side">
-            {(step === 'mahila' || step === 'asha') && (
+            {step === 'speak' && (
               <button className="chip-btn is-sample" onClick={playSample} disabled={playing || sp.listening}>{playing ? t('चल रहा है…', 'Playing…') : t('▶ नमूना', '▶ Sample')}</button>
             )}
             {step !== 'consent' && (
@@ -211,8 +232,7 @@ export default function Visit({ patient, onBack, onDone }) {
           </div>
           <MicButton listening={sp.listening} level={sp.level} onClick={toggleMic} label={step === 'confirm' ? t('"हाँ" या सुधार बोलिए', 'Say "haan" or a correction') : step === 'consent' ? t('"हाँ" या "नहीं" बोलिए', 'Say "haan" or "nahi"') : t('बोलने के लिए दबाइए', 'Press to speak')} />
           <div className="dock-side is-end">
-            {step === 'mahila' && <button className="btn btn-go small" onClick={() => { sp.stop(); setStep('asha'); }}>{t('आगे', 'Next')} ›</button>}
-            {step === 'asha' && <button className="btn btn-go small" onClick={goConfirm} disabled={!ashaText && !womanText}>{t('जाँचिए', 'Check')} ›</button>}
+            {step === 'speak' && <button className="btn btn-go small" onClick={goConfirm} disabled={!ashaText && !womanText}>{t('जाँचिए', 'Check')} ›</button>}
             {step === 'confirm' && <button className="btn btn-go small" onClick={finish}>{t('हाँ, सही है', 'Yes, correct')}</button>}
           </div>
         </div>

@@ -50,3 +50,39 @@ export function saveVisits(visits) {
 // Minutes an ASHA spends writing one antenatal visit by hand vs speaking it (planning estimate).
 export const MINUTES_BY_HAND = 10;
 export const MINUTES_BY_VOICE = 3;
+
+// Households on the ASHA's beat, placed around a demo village near Ballabgarh (fictional families).
+// care: anc = pregnant woman (links to a patient above), imm = child due for immunisation, ncd = BP / diabetes follow-up.
+export const HOUSES = [
+  { id: 'h1', family: 'Ramesh ka ghar', pos: [28.3121, 77.3948], care: [{ type: 'anc', patient: 'sunita' }] },
+  { id: 'h2', family: 'Suresh ka ghar', pos: [28.3112, 77.3981], care: [{ type: 'anc', patient: 'meena' }, { type: 'imm', who: 'Arjun, 9 months', due: 'Measles-Rubella 1 (MR-1)' }] },
+  { id: 'h3', family: 'Ajay ka ghar', pos: [28.3093, 77.3939], care: [{ type: 'anc', patient: 'pooja' }] },
+  { id: 'h4', family: 'Vikram ka ghar', pos: [28.3087, 77.3990], care: [{ type: 'anc', patient: 'rekha' }, { type: 'ncd', who: 'Ram Pyari, 58', due: 'BP check, on amlodipine' }] },
+  { id: 'h5', family: 'Mahesh ka ghar', pos: [28.3130, 77.3972], care: [{ type: 'imm', who: 'Baby of Kavita, 6 weeks', due: 'Penta-1, OPV-1, Rota-1' }] },
+  { id: 'h6', family: 'Dinesh ka ghar', pos: [28.3101, 77.3925], care: [{ type: 'ncd', who: 'Om Prakash, 64', due: 'Sugar check, diabetes' }] },
+  { id: 'h7', family: 'Sanjay ka ghar', pos: [28.3077, 77.3958], care: [{ type: 'imm', who: 'Priya, 16 months', due: 'DPT booster 1, MR-2' }] },
+  { id: 'h8', family: 'Rajesh ka ghar', pos: [28.3118, 77.4003], care: [{ type: 'ncd', who: 'Shanti Devi, 52', due: 'BP 150/94 last month, recheck' }] },
+  { id: 'h9', family: 'Mukesh ka ghar', pos: [28.3138, 77.3940], care: [] },
+  { id: 'h10', family: 'Naresh ka ghar', pos: [28.3070, 77.3982], care: [{ type: 'imm', who: 'Rohan, 10 weeks', due: 'Penta-2, OPV-2, Rota-2' }] },
+];
+
+const AUTH = 'ashavaani.login.v1';
+export function loadLogin() {
+  try { return JSON.parse(localStorage.getItem(AUTH)); } catch { return null; }
+}
+export function saveLogin(v) {
+  try { v ? localStorage.setItem(AUTH, JSON.stringify(v)) : localStorage.removeItem(AUTH); } catch { /* private mode */ }
+}
+
+// Languages. Hindi and Hinglish work end to end today; the rest are the rollout plan
+// (Chrome can already recognise them, the danger-word lexicons are not built yet).
+export const LANGS = [
+  { id: 'hi', name: 'हिन्दी', en: 'Hindi', ready: true },
+  { id: 'hinglish', name: 'Hinglish', en: 'Hindi + English words', ready: true },
+  { id: 'bho', name: 'भोजपुरी', en: 'Bhojpuri' },
+  { id: 'mr', name: 'मराठी', en: 'Marathi' },
+  { id: 'bn', name: 'বাংলা', en: 'Bengali' },
+  { id: 'te', name: 'తెలుగు', en: 'Telugu' },
+  { id: 'ta', name: 'தமிழ்', en: 'Tamil' },
+  { id: 'kn', name: 'ಕನ್ನಡ', en: 'Kannada' },
+];

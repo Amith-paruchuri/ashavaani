@@ -22,6 +22,13 @@ A woman 8 months pregnant says: "Do din se sar mein bahut dard hai, pair sooj ga
 6. **Follow-up questions** spoken one by one, answered by voice; the record and alert update.
 7. **Referral slip** in Hindi and English (print or save as PDF), 108 call button, and a daily summary with the visit in register format.
 
+Around the visit:
+
+- **Sign-in screen** with a one-tap **demo** button. The prototype login stays on the device; a real launch uses the State NHM login with OTP.
+- **Village map** of the ASHA's beat (OpenStreetMap, no key): every house as a pin, coloured by who needs care there: pregnant woman (pink), child due for immunisation (blue), BP or diabetes follow-up (purple). Pregnant women's pins take the alert colour after a visit. Tap a house to see who lives there, start her visit, or get directions.
+- **Languages**: the ASHA picks every language she hears on her round. Hindi and Hinglish work end to end today; Bhojpuri, Marathi, Bengali, Telugu, Tamil and Kannada are listed as coming next.
+- **Portal plugins**: each visit is prepared in the fields of JANANI (ANC), U-WIN (immunisation) and the NCD portal, with JSON export. ABDM / ABHA and a voice keyboard for official apps are the next steps.
+
 ## Run it
 
 ```bash
@@ -54,6 +61,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Text to speech | Browser SpeechSynthesis, Hindi voice | No |
 | Extraction | Our own lexicon of Hindi, Hinglish and Devanagari symptom words, Hindi number words ("ek sau pachaas"), negation ("khoon nahi aaya") | No |
 | Danger rules | Our own deterministic engine, unit tested | No |
+| Map | OpenStreetMap tiles through Leaflet | No |
 | Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
 | Optional LLM | `LLM_API_KEY` in `.env` (see `.env.example`). Without it the app shows "AI key not set" and uses the built-in rules | Optional |
 

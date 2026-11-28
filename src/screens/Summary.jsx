@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { PATIENTS, ASHA, MINUTES_BY_HAND, MINUTES_BY_VOICE } from '../lib/store.js';
-import { presentSymptoms } from '../lib/extract.js';
-import { SYMPTOM_BY_KEY } from '../lib/lexicon.js';
+import { ancRows } from '../lib/portals.js';
 
 // End-of-day view: what was done, what was caught, and the visits in register format.
 export default function Summary({ visits, onBack, onReset }) {
@@ -11,18 +10,7 @@ export default function Summary({ visits, onBack, onReset }) {
   const saved = list.length * (MINUTES_BY_HAND - MINUTES_BY_VOICE);
   const [copied, setCopied] = useState(false);
 
-  // Register-format rows, shaped like the antenatal fields ASHAs and ANMs fill in today.
-  const rows = list.map((v) => ({
-    'Beneficiary': v.patient.name,
-    'Village': v.patient.village,
-    'Visit date': new Date(v.at).toLocaleDateString('en-IN'),
-    'Weeks of pregnancy': v.record.weeks || v.patient.weeks,
-    'BP (mmHg)': v.record.systolic ? `${v.record.systolic}/${v.record.diastolic}` : '',
-    'Weight (kg)': v.record.weight || '',
-    'Danger signs': presentSymptoms(v.record).map((s) => SYMPTOM_BY_KEY[s.key].en).join('; '),
-    'Risk level': v.level.toUpperCase(),
-    'Referred': v.level === 'red' ? 'Yes, FRU' : 'No',
-  }));
+  const rows = ancRows(visits);
 
   const copy = async () => {
     try { await navigator.clipboard.writeText(JSON.stringify(rows, null, 2)); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard blocked */ }

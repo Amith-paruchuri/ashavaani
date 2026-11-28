@@ -37,6 +37,7 @@ export default function Visit({ patient, onBack, onDone }) {
   const [record, setRecord] = useState(null);
   const [typed, setTyped] = useState('');
   const [playing, setPlaying] = useState(false);
+  const [showType, setShowType] = useState(false);
   const [toast, setToast] = useState('');
   const sp = useSpeech('hi-IN');
   const spoken = useRef({});
@@ -152,9 +153,9 @@ export default function Visit({ patient, onBack, onDone }) {
             <>
               <p className="big-q">{PROMPTS[step]()}</p>
               {step === 'mahila' ? (
-                <Transcript who="महिला की बात · in her words" text={womanText} interim={sp.interim} placeholder="माइक दबाइए और महिला को बोलने दीजिए" />
+                <Transcript live={sp.listening || playing} who="महिला की बात · in her words" text={womanText} interim={sp.interim} placeholder="माइक दबाइए और महिला को बोलने दीजिए" />
               ) : (
-                <Transcript who="ASHA की जाँच · your findings" text={ashaText} interim={sp.interim} placeholder='जैसे: "बीपी 150 बाय 100, पैरों में सूजन"' />
+                <Transcript live={sp.listening || playing} who="ASHA की जाँच · your findings" text={ashaText} interim={sp.interim} placeholder='जैसे: "बीपी 150 बाय 100, पैरों में सूजन"' />
               )}
               <Register record={live} compact />
             </>
@@ -176,20 +177,26 @@ export default function Visit({ patient, onBack, onDone }) {
       <AnimatePresence>{toast && <motion.div className="toast" initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}>{toast}</motion.div>}</AnimatePresence>
 
       <footer className="dock">
-        {step !== 'consent' && (
+        {showType && step !== 'consent' && (
           <form className="typed" onSubmit={submitTyped}>
-            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="या यहाँ लिखिए · or type" aria-label="Type instead of speaking" />
+            <input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="यहाँ लिखिए · type instead" aria-label="Type instead of speaking" />
           </form>
         )}
         <div className="dock-row">
-          {(step === 'mahila' || step === 'asha') ? (
-            <button className="btn btn-quiet small" onClick={playSample} disabled={playing || sp.listening}>{playing ? 'चल रहा है…' : 'नमूना आवाज़ · Sample'}</button>
-          ) : <span className="spacer" />}
-          <MicButton listening={sp.listening} level={sp.level} onClick={toggleMic} label={step === 'confirm' ? '"हाँ" या सुधार बोलिए' : 'बोलने के लिए दबाइए'} />
-          {step === 'mahila' && <button className="btn btn-go small" onClick={() => { sp.stop(); setStep('asha'); }}>आगे ›</button>}
-          {step === 'asha' && <button className="btn btn-go small" onClick={goConfirm} disabled={!ashaText && !womanText}>जाँचिए ›</button>}
-          {step === 'confirm' && <button className="btn btn-go small" onClick={finish}>हाँ, सही है</button>}
-          {step === 'consent' && <span className="spacer" />}
+          <div className="dock-side">
+            {(step === 'mahila' || step === 'asha') && (
+              <button className="chip-btn is-sample" onClick={playSample} disabled={playing || sp.listening}>{playing ? 'चल रहा है…' : '▶ नमूना · Sample'}</button>
+            )}
+            {step !== 'consent' && (
+              <button className={`chip-btn ${showType ? 'is-on' : ''}`} onClick={() => setShowType((v) => !v)} aria-pressed={showType}>⌨ लिखें</button>
+            )}
+          </div>
+          <MicButton listening={sp.listening} level={sp.level} onClick={toggleMic} label={step === 'confirm' ? '"हाँ" या सुधार बोलिए' : step === 'consent' ? '"हाँ" या "नहीं" बोलिए' : 'बोलने के लिए दबाइए'} />
+          <div className="dock-side is-end">
+            {step === 'mahila' && <button className="btn btn-go small" onClick={() => { sp.stop(); setStep('asha'); }}>आगे ›</button>}
+            {step === 'asha' && <button className="btn btn-go small" onClick={goConfirm} disabled={!ashaText && !womanText}>जाँचिए ›</button>}
+            {step === 'confirm' && <button className="btn btn-go small" onClick={finish}>हाँ, सही है</button>}
+          </div>
         </div>
         {sp.error && sp.error !== 'unsupported' && <p className="warn small">माइक की समस्या: {sp.error}. Allow microphone access in Chrome.</p>}
       </footer>

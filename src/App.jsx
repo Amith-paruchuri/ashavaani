@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import Home from './screens/Home.jsx';
 import Visit from './screens/Visit.jsx';
@@ -16,7 +16,9 @@ export default function App() {
   const patient = PATIENTS.find((p) => p.id === patientId);
 
   useEffect(() => { saveVisits(visits); }, [visits]);
-  useEffect(() => { window.scrollTo(0, 0); }, [screen]);
+  const mainRef = useRef(null);
+  // On desktop the app scrolls inside the phone frame, on a phone the window scrolls.
+  useEffect(() => { window.scrollTo(0, 0); mainRef.current?.scrollTo(0, 0); }, [screen]);
 
   // No server on GitHub Pages: the badge then just says the key is not set.
   useEffect(() => {
@@ -30,7 +32,22 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
+      <div className="stage">
+      <aside className="intro" aria-label="About this demo">
+        <p className="intro-brand">आशावाणी <span>AshaVaani</span></p>
+        <h1>A doctor's judgement at every doorstep.</h1>
+        <p>ASHA workers record antenatal home visits by speaking Hindi. The app writes the register, checks fixed danger-sign rules, and tells her what to ask next and when to refer.</p>
+        <ol className="intro-steps">
+          <li><span>Tap <b>Sunita Devi</b>, then <b>हाँ, अनुमति है</b>.</span></li>
+          <li><span>Press the mic and speak Hindi, or press <b>▶ Sample</b>.</span></li>
+          <li><span>Watch findings get written onto the register as they are heard.</span></li>
+          <li><span>Confirm, then see the danger check, follow-up questions and referral slip.</span></li>
+        </ol>
+        <p className="intro-foot">Live voice needs Chrome or Edge and microphone access. No keys, no sign-up, all data stays in this browser.<br />Decision support only, not a diagnosis.</p>
+        <p className="intro-foot">Dr Amith Paruchuri, MBBS, AIIMS New Delhi · <a href="https://github.com/Amith-paruchuri/ashavaani">Source on GitHub</a></p>
+      </aside>
       <main className="app">
+        <div className="app-scroll" ref={mainRef}>
         {screen === 'home' && (
           <Home visits={visits} aiKeySet={aiKeySet} onSummary={() => go('summary')} onOpen={(id) => { setPatientId(id); go('visit'); }} />
         )}
@@ -48,7 +65,9 @@ export default function App() {
         {screen === 'summary' && (
           <Summary visits={visits} onBack={() => go('home')} onReset={() => setVisits({})} />
         )}
+        </div>
       </main>
+      </div>
     </MotionConfig>
   );
 }

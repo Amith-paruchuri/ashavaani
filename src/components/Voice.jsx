@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { SYMPTOMS, SYMPTOM_BY_KEY } from '../lib/lexicon.js';
-import { presentSymptoms } from '../lib/extract.js';
+import { SYMPTOMS, SYMPTOM_BY_KEY, NEGATION } from '../lib/lexicon.js';
+import { presentSymptoms, CLAUSE_SPLIT } from '../lib/extract.js';
 
 // Big round mic. Rings expand with the live microphone level while listening.
 export function MicButton({ listening, level = 0, onClick, label, disabled }) {
@@ -41,11 +41,29 @@ const EXTRA = [
   /(bp|बीपी)/gi,
 ];
 
+// The clause around position i, using the same split as the extractor.
+function clauseAt(text, i) {
+  let start = 0;
+  let end = text.length;
+  for (const m of text.matchAll(new RegExp(CLAUSE_SPLIT.source, 'gi'))) {
+    if (m.index + m[0].length <= i) start = m.index + m[0].length;
+    else { end = m.index; break; }
+  }
+  return text.slice(start, end);
+}
+
 // Finds every danger word or vital in the transcript so it can be highlighted as it is spoken.
-function findHits(text) {
+// A negated symptom ("khoon nahi aaya") is not highlighted, matching what goes into the record.
+export function findHits(text) {
   const hits = [];
-  const patterns = [...SYMPTOMS.map((s) => new RegExp(s.re.source, 'gi')), ...EXTRA];
-  for (const re of patterns) {
+  for (const s of SYMPTOMS) {
+    for (const m of text.matchAll(new RegExp(s.re.source, 'gi'))) {
+      if (!m[0].trim()) continue;
+      if (s.key !== 'reducedFetalMovement' && NEGATION.test(clauseAt(text, m.index))) continue;
+      hits.push([m.index, m.index + m[0].length]);
+    }
+  }
+  for (const re of EXTRA) {
     for (const m of text.matchAll(re)) if (m[0].trim()) hits.push([m.index, m.index + m[0].length]);
   }
   hits.sort((a, b) => a[0] - b[0]);

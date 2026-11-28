@@ -72,9 +72,10 @@ export function parseVitals(text) {
 }
 
 // Split speech into short clauses so "khoon nahi aa raha" negates only bleeding.
+export const CLAUSE_SPLIT = /[,.।|!?]|\s(?:aur|और|lekin|लेकिन|par|पर|magar|मगर|but|and)\s/i;
 export function clauses(text) {
   return normalise(text)
-    .split(/[,.।|!?]|\s(?:aur|और|lekin|लेकिन|par|पर|magar|मगर|but|and)\s/i)
+    .split(CLAUSE_SPLIT)
     .map((c) => c.trim())
     .filter(Boolean);
 }

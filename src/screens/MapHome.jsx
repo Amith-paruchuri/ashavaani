@@ -17,7 +17,7 @@ export default function MapHome({ visits, onOpen }) {
         <b>{ASHA.village} · {HOUSES.length} {t('घर', 'houses')}</b>
         <span>{t(`नमस्ते, ${ASHA.name} जी`, `Hello, ${ASHA.name}`)}</span>
       </span>
-      <span className="map-bar-count" aria-label={t(`${done} में से ${PATIENTS.length} विज़िट पूरी`, `${done} of ${PATIENTS.length} visits done`)}>{done}/{PATIENTS.length}</span>
+      <span className="map-bar-count" aria-label={t(`${PATIENTS.length} में से ${done} विज़िट पूरी`, `${done} of ${PATIENTS.length} visits done`)}>{done}/{PATIENTS.length}</span>
     </div>
   );
 

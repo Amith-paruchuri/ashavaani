@@ -48,7 +48,7 @@ test('raised BP without symptoms is amber, with follow-up questions', () => {
 
 test('impossible values are flagged and corrections apply', () => {
   const r = buildRecord({ ashaText: 'BP 1500 by 100' });
-  assert.equal(r.issues.length > 0, true);
+  assert.deepEqual(r.issues[0], { field: "systolic", value: 1500 });
   const fixed = applyCorrection(r, 'nahi, BP 140 by 100');
   assert.equal(fixed.systolic, 140); assert.equal(fixed.issues.length, 0);
 });

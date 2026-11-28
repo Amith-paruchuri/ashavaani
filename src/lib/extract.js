@@ -50,7 +50,7 @@ export function normalise(text) {
   return wordsToNumbers(normaliseDigits(text || '')).replace(/\s+/g, ' ').trim();
 }
 
-const BP_RE = /(\d{2,3})\s*(?:\/|by|bye|बाय|बाई|upar|ऊपर|over|ओवर|bata|बटा|on|पर)\s*(\d{2,3})/i;
+const BP_RE = /(\d{2,4})\s*(?:\/|by|bye|बाय|बाई|upar|ऊपर|over|ओवर|bata|बटा|on|पर)\s*(\d{2,4})/i;
 const WEIGHT_RE = /(\d{2,3}(?:\.\d)?)\s*(?:kilo|kg|किलो|केजी|kilogram)/i;
 const WEEKS_RE = /(\d{1,2})\s*(?:hafte|hafta|हफ्ते|हफ़्ते|हफ्ता|week)/i;
 const MONTHS_RE = /(\d)\s*(?:mahine|mahina|महीने|महीना|month)/i;

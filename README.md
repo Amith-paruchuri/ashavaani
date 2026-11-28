@@ -1,0 +1,88 @@
+# AshaVaani · आशावाणी
+
+**Voice help for ASHA workers on antenatal home visits.** The woman speaks, the ASHA speaks, and AshaVaani turns both into a health record, checks it for pregnancy danger signs with fixed medical rules, and tells the ASHA in Hindi what to ask next and when to refer.
+
+Built for Scaler x Wispr Flow, "India Runs on Voice" (Healthcare), by Dr Amith Paruchuri, MBBS, AIIMS New Delhi.
+
+Live link: https://amith-paruchuri.github.io/ashavaani/ (open in Chrome for live Hindi voice)
+
+## The problem
+
+In most Indian villages the first health worker a family sees is an ASHA: a woman from the same village with a few weeks of training, not a doctor. There are about 10 lakh of them. Every day she visits pregnant women and writes everything by hand into registers.
+
+A woman 8 months pregnant says: "Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai." To a busy ASHA this sounds like tiredness. To a doctor it is a warning sign of preeclampsia, a leading cause of maternal death in India. The words were spoken out loud, and nobody knew what they meant.
+
+## What the app does
+
+1. **Consent** by voice ("haan" / "nahi").
+2. **Her words**: the woman speaks in Hindi. Live transcript, danger words highlighted as they are heard.
+3. **ASHA findings**: "BP 150 by 100, dono pairon mein sujan, weight 62 kilo". Each finding is written onto a ruled register page as it is recognised.
+4. **Read-back and correction**: the app reads the values aloud and asks "Sahi hai?". The ASHA says "haan" or corrects by voice ("Nahi, BP 140 by 100"). Impossible values (BP 1500, weight 600) are rejected with a spoken re-ask.
+5. **Danger check** by a deterministic rules engine (not AI): red, amber or green, with the exact reason.
+6. **Follow-up questions** spoken one by one, answered by voice; the record and alert update.
+7. **Referral slip** in Hindi and English (print or save as PDF), 108 call button, and a daily summary with the visit in register format.
+
+## Run it
+
+```bash
+docker compose up --build
+```
+
+Open http://localhost:3000 in **Chrome**. No keys and no `.env` file are needed.
+
+Without Docker:
+
+```bash
+npm install && npm run build && npm start
+```
+
+Tests (rules engine and Hindi parsing):
+
+```bash
+npm test
+```
+
+### Demo without a microphone
+
+On the visit screen, press **नमूना आवाज़ · Sample** to play a scripted Hindi narration for each step, or type into the box above the mic. The four sample women cover each outcome: Sunita (red, possible preeclampsia), Pooja (red, reduced fetal movement), Meena (amber) and Rekha (green).
+
+## No-key design
+
+| Part | How it works | Key needed? |
+|---|---|---|
+| Speech to text | Browser Web Speech API, `hi-IN` (Chrome or Edge) | No |
+| Text to speech | Browser SpeechSynthesis, Hindi voice | No |
+| Extraction | Our own lexicon of Hindi, Hinglish and Devanagari symptom words, Hindi number words ("ek sau pachaas"), negation ("khoon nahi aaya") | No |
+| Danger rules | Our own deterministic engine, unit tested | No |
+| Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
+| Optional LLM | `LLM_API_KEY` in `.env` (see `.env.example`). Without it the app shows "AI key not set" and uses the built-in rules | Optional |
+
+Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. Better Indic speech engines (Wispr Flow API, Sarvam, Bhashini) can replace the browser recogniser behind the same speech interface.
+
+## Danger rules
+
+| Level | Any one of these |
+|---|---|
+| **Red: refer today** | BP 160/110 or higher; BP 140/90 or higher with headache, blurred vision, upper stomach pain or swelling of face or hands; any vaginal bleeding; convulsions; leaking fluid; reduced or absent fetal movement; breathlessness at rest; high fever |
+| **Amber: recheck in 2 to 3 days** | BP 140/90 or higher without the symptoms above; mild swelling of feet only |
+| **Green** | None of the above |
+
+Every alert names the rule that triggered it. The app never says a woman is safe, never gives a final diagnosis ("sambhavit", possible) and always advises referral, never treatment.
+
+## Code
+
+```
+src/lib/lexicon.js   symptom words in Hindi, Hinglish and Devanagari
+src/lib/extract.js   numbers, BP, weight, negation, record building, corrections
+src/lib/rules.js     red / amber / green danger engine and follow-up questions
+src/lib/speech.js    browser speech recognition and Hindi text to speech
+src/screens/         Home, Visit, Alert (with referral slip), Summary
+server.js            serves the app, /api/health, /api/config
+tests/               engine tests
+```
+
+## Safety
+
+AshaVaani is a prototype for decision support, not a medical device. It does not diagnose. Findings come from a home visit and need clinical confirmation. All patient data in this repository is fictional.
+
+Government portals (JANANI, NCD portal, U-WIN) have no public API for third-party apps. AshaVaani prepares visit details in the format these registers need; real submission would go through a State NHM integration.

@@ -1,9 +1,11 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { SYMPTOMS, SYMPTOM_BY_KEY, NEGATION } from '../lib/lexicon.js';
 import { presentSymptoms, CLAUSE_SPLIT } from '../lib/extract.js';
+import { useT } from '../lib/i18n.js';
 
 // Big round mic. Rings expand with the live microphone level while listening.
 export function MicButton({ listening, level = 0, onClick, label, disabled }) {
+  const t = useT();
   const bars = Array.from({ length: 5 });
   return (
     <div className="mic-wrap">
@@ -12,7 +14,7 @@ export function MicButton({ listening, level = 0, onClick, label, disabled }) {
         onClick={onClick}
         disabled={disabled}
         aria-pressed={listening}
-        aria-label={listening ? 'सुनना बंद करें' : label}
+        aria-label={listening ? t('सुनना बंद करें', 'Stop listening') : label}
       >
         {listening && (
           <motion.span className="mic-ring" animate={{ scale: 1 + level * 0.9, opacity: 0.25 + level * 0.4 }} transition={{ duration: 0.12 }} />
@@ -30,7 +32,7 @@ export function MicButton({ listening, level = 0, onClick, label, disabled }) {
           </svg>
         )}
       </button>
-      <span className="mic-label">{listening ? 'सुन रहे हैं… रोकने के लिए दबाइए' : label}</span>
+      <span className="mic-label">{listening ? t('सुन रहे हैं… रोकने के लिए दबाइए', 'Listening… press to stop') : label}</span>
     </div>
   );
 }
@@ -77,6 +79,7 @@ export function findHits(text) {
 }
 
 export function Transcript({ text, interim, who, placeholder, live }) {
+  const t = useT();
   const hits = findHits(text || '');
   const parts = [];
   let pos = 0;
@@ -92,7 +95,7 @@ export function Transcript({ text, interim, who, placeholder, live }) {
   if (pos < (text || '').length) parts.push(<span key="end">{text.slice(pos)}</span>);
   return (
     <div className={`transcript ${live ? 'is-live' : ''}`} aria-live="polite">
-      <div className="transcript-who">{live && <span className="live-dot" aria-hidden />}{who}{live && <span className="live-word"> · सुन रहे हैं</span>}</div>
+      <div className="transcript-who">{live && <span className="live-dot" aria-hidden />}{who}{live && <span className="live-word"> · {t('सुन रहे हैं', 'listening')}</span>}</div>
       {text || interim ? (
         <p>
           {parts}
@@ -107,22 +110,24 @@ export function Transcript({ text, interim, who, placeholder, live }) {
 
 // The register page. Each finding is "handwritten" onto a ruled line the moment it is recognised.
 export function Register({ record, compact }) {
+  const t = useT();
   const rows = [];
   if (record.systolic) rows.push({ id: `bp${record.systolic}${record.diastolic}`, label: 'BP', value: `${record.systolic}/${record.diastolic}`, flag: record.systolic >= 140 || record.diastolic >= 90 });
-  if (record.weight) rows.push({ id: `wt${record.weight}`, label: 'वज़न', value: `${record.weight} kg` });
-  if (record.weeks) rows.push({ id: `wk${record.weeks}`, label: 'हफ़्ते', value: `${record.weeks}` });
+  if (record.weight) rows.push({ id: `wt${record.weight}`, label: t('वज़न', 'Weight'), value: `${record.weight} kg` });
+  if (record.weeks) rows.push({ id: `wk${record.weeks}`, label: t('हफ़्ते', 'Weeks'), value: `${record.weeks}` });
   for (const s of presentSymptoms(record)) {
     const def = SYMPTOM_BY_KEY[s.key];
     const where = s.key === 'swelling' && s.sites?.length ? ` (${s.sites.map((x) => ({ face: 'चेहरा', hands: 'हाथ', feet: 'पैर' }[x])).join(', ')})` : '';
-    rows.push({ id: `s${s.key}${where}`, label: def.hi + where, value: def.en, flag: true, source: s.source });
+    const whereEn = s.key === 'swelling' && s.sites?.length ? ` (${s.sites.join(', ')})` : '';
+    rows.push({ id: `s${s.key}${where}`, label: t(def.hi + where, def.en + whereEn), value: t(def.en, 'Yes'), flag: true, source: s.source });
   }
-  if (record.symptoms?.fetalMovementNormal) rows.push({ id: 'fm', label: 'बच्चे की हलचल', value: 'Normal' });
+  if (record.symptoms?.fetalMovementNormal) rows.push({ id: 'fm', label: t('बच्चे की हलचल', 'Baby movement'), value: 'Normal' });
 
   return (
     <div className={`register ${compact ? 'is-compact' : ''}`}>
       <div className="register-head">
-        <span>जाँच रजिस्टर</span>
-        <span className="register-count">{rows.length ? `${rows.length} बातें दर्ज` : 'बोलते ही यहाँ लिखा जाएगा'}</span>
+        <span>{t('जाँच रजिस्टर', 'Visit register')}</span>
+        <span className="register-count">{rows.length ? t(`${rows.length} बातें दर्ज`, `${rows.length} recorded`) : t('बोलते ही यहाँ लिखा जाएगा', 'Findings appear here as you speak')}</span>
       </div>
       <ol className="register-lines">
         <AnimatePresence initial={false}>
@@ -137,7 +142,7 @@ export function Register({ record, compact }) {
               >
                 {r.value}
               </motion.span>
-              {r.source && <span className={`reg-src src-${r.source}`}>{r.source === 'mahila' ? 'महिला' : 'ASHA'}</span>}
+              {r.source && <span className={`reg-src src-${r.source}`}>{r.source === 'mahila' ? t('महिला', 'Woman') : 'ASHA'}</span>}
             </motion.li>
           ))}
         </AnimatePresence>

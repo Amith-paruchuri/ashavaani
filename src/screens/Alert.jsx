@@ -6,11 +6,13 @@ import { YES, NO, SYMPTOM_BY_KEY } from '../lib/lexicon.js';
 import { presentSymptoms } from '../lib/extract.js';
 import { MicButton } from '../components/Voice.jsx';
 import { ASHA } from '../lib/store.js';
+import { useT } from '../lib/i18n.js';
 
 const LEVEL_WORD = { red: 'खतरे का संकेत', amber: 'ध्यान दीजिए', green: 'सब ठीक लग रहा है' };
 const LEVEL_EN = { red: 'Danger sign', amber: 'Needs a recheck', green: 'No danger sign found' };
 
 export default function Alert({ patient, record: initial, onSave, onBack }) {
+  const t = useT();
   const [record, setRecord] = useState(initial);
   const [showReferral, setShowReferral] = useState(false);
   const ev = useMemo(() => evaluate(record), [record]);
@@ -45,19 +47,19 @@ export default function Alert({ patient, record: initial, onSave, onBack }) {
     <section className={`screen alert lvl-${ev.level}`}>
       <motion.div className="alert-hero" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }}>
         {ev.level === 'red' && <span className="pulse" aria-hidden />}
-        <div className="alert-kicker">{LEVEL_WORD[ev.level]} <span>{LEVEL_EN[ev.level]}</span></div>
-        <h1 className="alert-title">{ev.title.hi}</h1>
-        <div className="alert-sub">{ev.title.en} · {patient.name}, {patient.weeks} हफ़्ते</div>
+        <div className="alert-kicker">{t(<>{LEVEL_WORD[ev.level]} <span>{LEVEL_EN[ev.level]}</span></>, LEVEL_EN[ev.level])}</div>
+        <h1 className="alert-title">{t(ev.title.hi, ev.title.en)}</h1>
+        <div className="alert-sub">{t(`${ev.title.en} · ${patient.name}, ${patient.weeks} हफ़्ते`, `${patient.name}, ${patient.weeks} weeks`)}</div>
       </motion.div>
 
       {ev.reasons.length > 0 && (
         <div className="why">
-          <h3>क्यों? <span className="muted">What triggered this</span></h3>
+          <h3>{t(<>क्यों? <span className="muted">What triggered this</span></>, 'What triggered this')}</h3>
           <ul>
             {ev.reasons.map((r) => (
               <motion.li key={r.id} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}>
                 <span className={`dot dot-${r.level}`} />
-                <span><b>{r.hi}</b><br /><span className="muted">{r.en}</span></span>
+                <span>{t(<><b>{r.hi}</b><br /><span className="muted">{r.en}</span></>, <b>{r.en}</b>)}</span>
               </motion.li>
             ))}
           </ul>
@@ -67,29 +69,30 @@ export default function Alert({ patient, record: initial, onSave, onBack }) {
       <AnimatePresence mode="wait">
         {q ? (
           <motion.div key={q.key} className="followup" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }}>
-            <div className="followup-label">इनसे पूछिए · Ask her</div>
-            <p className="followup-q">{q.hi}</p>
+            <div className="followup-label">{t('इनसे पूछिए', 'Ask her')}</div>
+            <p className="followup-q">{t(q.hi, q.en)}</p>
+            {t(null, <p className="muted small">Say: {q.hi}</p>)}
             <div className="row">
-              <button className="btn btn-yes" onClick={() => answer(true)}>हाँ</button>
-              <button className="btn btn-no" onClick={() => answer(false)}>नहीं</button>
-              <MicButton listening={sp.listening} level={sp.level} onClick={toggleMic} label='"हाँ" या "नहीं"' />
+              <button className="btn btn-yes" onClick={() => answer(true)}>{t('हाँ', 'Yes')}</button>
+              <button className="btn btn-no" onClick={() => answer(false)}>{t('नहीं', 'No')}</button>
+              <MicButton listening={sp.listening} level={sp.level} onClick={toggleMic} label={t('"हाँ" या "नहीं"', 'Say "haan" or "nahi"')} />
             </div>
           </motion.div>
         ) : (
           <motion.div key="action" className="action" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}>
-            <p className="action-line">{ACTION[ev.level].hi}</p>
-            <p className="muted">{ACTION[ev.level].en}</p>
+            <p className="action-line">{t(ACTION[ev.level].hi, ACTION[ev.level].en)}</p>
+            {t(<p className="muted">{ACTION[ev.level].en}</p>, null)}
           </motion.div>
         )}
       </AnimatePresence>
 
       <div className="alert-actions">
-        {ev.level === 'red' && <a className="btn btn-danger" href="tel:108">108 पर कॉल करें</a>}
-        {ev.level !== 'green' && <button className="btn btn-light" onClick={() => setShowReferral(true)}>रेफ़रल पर्ची बनाएँ</button>}
-        <button className="btn btn-go" onClick={save}>विज़िट सेव करें</button>
-        <button className="btn btn-quiet small" onClick={() => { sp.stop(); onBack(); }}>वापस जाँच पर</button>
+        {ev.level === 'red' && <a className="btn btn-danger" href="tel:108">{t('108 पर कॉल करें', 'Call 108')}</a>}
+        {ev.level !== 'green' && <button className="btn btn-light" onClick={() => setShowReferral(true)}>{t('रेफ़रल पर्ची बनाएँ', 'Make referral slip')}</button>}
+        <button className="btn btn-go" onClick={save}>{t('विज़िट सेव करें', 'Save visit')}</button>
+        <button className="btn btn-quiet small" onClick={() => { sp.stop(); onBack(); }}>{t('वापस जाँच पर', 'Back to findings')}</button>
       </div>
-      <p className="disclaimer">यह सहायता है, निदान नहीं। Decision support only: always refer, never treat on this alone.</p>
+      <p className="disclaimer">{t('यह सहायता है, निदान नहीं। Decision support only: always refer, never treat on this alone.', 'Decision support only: always refer, never treat on this alone.')}</p>
 
       <AnimatePresence>
         {showReferral && <Referral patient={patient} record={record} ev={ev} onClose={() => setShowReferral(false)} />}
@@ -100,6 +103,7 @@ export default function Alert({ patient, record: initial, onSave, onBack }) {
 
 // One-page bilingual referral slip, printable or saved as PDF from the browser.
 export function Referral({ patient, record, ev, onClose }) {
+  const t = useT();
   const now = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
   return (
     <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
@@ -125,8 +129,8 @@ export function Referral({ patient, record, ev, onClose }) {
         </dl>
         <p className="muted small">Generated by AshaVaani decision support. Findings are as reported at a home visit and need clinical confirmation.</p>
         <div className="row no-print">
-          <button className="btn btn-go" onClick={() => window.print()}>प्रिंट / PDF</button>
-          <button className="btn btn-quiet" onClick={onClose}>बंद करें</button>
+          <button className="btn btn-go" onClick={() => window.print()}>{t('प्रिंट / PDF', 'Print / PDF')}</button>
+          <button className="btn btn-quiet" onClick={onClose}>{t('बंद करें', 'Close')}</button>
         </div>
       </motion.article>
     </motion.div>

@@ -24,6 +24,8 @@ A woman 8 months pregnant says: "Do din se sar mein bahut dard hai, pair sooj ga
 
 Around the visit:
 
+- **App language**: Hindi or English for every button and label (chosen on the sign-in screen or in Settings). Voice prompts to the woman stay in Hindi.
+- **Map-first home** with a bottom tab bar: Map, Visits, a voice button in the middle (say a woman's name to open her visit), Portals and Settings.
 - **Sign-in screen** with a one-tap **demo** button. The prototype login stays on the device; a real launch uses the State NHM login with OTP.
 - **Village map** of the ASHA's beat (OpenStreetMap, no key): every house as a pin, coloured by who needs care there: pregnant woman (pink), child due for immunisation (blue), BP or diabetes follow-up (purple). Pregnant women's pins take the alert colour after a visit. Tap a house to see who lives there, start her visit, or get directions.
 - **Languages**: the ASHA picks every language she hears on her round. Hindi and Hinglish work end to end today; Bhojpuri, Marathi, Bengali, Telugu, Tamil and Kannada are listed as coming next.

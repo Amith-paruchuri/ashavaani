@@ -1,8 +1,8 @@
 // Small coloured icon set. Each care type has one colour used everywhere: cards, map pins, legend.
 export const CARE = {
-  anc: { color: '#D81B60', tint: '#FCE4EC', hi: 'गर्भवती', en: 'Pregnant (ANC)' },
-  imm: { color: '#0277BD', tint: '#E1F5FE', hi: 'टीकाकरण', en: 'Immunisation due' },
-  ncd: { color: '#6A1B9A', tint: '#F3E5F5', hi: 'BP / शुगर', en: 'NCD follow-up' },
+  anc: { color: '#D81B60', tint: '#FCE4EC', hi: 'गर्भवती', short: 'Pregnant', en: 'Pregnant (ANC)' },
+  imm: { color: '#0277BD', tint: '#E1F5FE', hi: 'टीकाकरण', short: 'Vaccines', en: 'Immunisation due' },
+  ncd: { color: '#6A1B9A', tint: '#F3E5F5', hi: 'BP / शुगर', short: 'BP / sugar', en: 'NCD follow-up' },
 };
 
 const P = {
@@ -14,6 +14,8 @@ const P = {
   plug: <path d="M8 3h2v4h4V3h2v4h1a1 1 0 011 1v3a6 6 0 01-5 5.9V21h-2v-4.1A6 6 0 016 11V8a1 1 0 011-1h1V3z" />,
   globe: <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm6.9 9h-3a15.6 15.6 0 00-1.3-5.6A8 8 0 0118.9 11zM12 4c.9 1.2 1.8 3.6 1.9 7h-3.8c.1-3.4 1-5.8 1.9-7zM9.4 5.4A15.6 15.6 0 008.1 11h-3a8 8 0 014.3-5.6zM5.1 13h3a15.6 15.6 0 001.3 5.6A8 8 0 015.1 13zM12 20c-.9-1.2-1.8-3.6-1.9-7h3.8c-.1 3.4-1 5.8-1.9 7zm2.6-1.4a15.6 15.6 0 001.3-5.6h3a8 8 0 01-4.3 5.6z" />,
   logout: <path d="M10 4H5v16h5v-2H7V6h3V4zm5.6 3.6L14.2 9l2 2H9v2h7.2l-2 2 1.4 1.4L20 12l-4.4-4.4z" />,
+  gear: <path d="M19.4 13a7.6 7.6 0 000-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 00-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 00-1.7 1l-2.4-1-2 3.4L6.6 11a7.6 7.6 0 000 2l-2.1 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4-2.1-1.6zM13 15.5a3.5 3.5 0 110-7 3.5 3.5 0 010 7z" transform="translate(-1 0)" />,
+  mic: <path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z" />,
   chart: <path d="M4 20V10h3v10H4zm6.5 0V4h3v16h-3zM17 20v-7h3v7h-3z" />,
 };
 

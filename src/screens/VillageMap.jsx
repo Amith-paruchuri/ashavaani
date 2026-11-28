@@ -4,12 +4,15 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { HOUSES, PATIENTS } from '../lib/store.js';
 import { CARE, CareBadge } from '../components/Icons.jsx';
+import { useT } from '../lib/i18n.js';
 
 const HOUSE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>';
-const LEVEL_TEXT = { red: 'आज रेफ़र', amber: '2-3 दिन में जाँच', green: 'ठीक' };
+export const LEVEL_TEXT = { red: ['आज रेफ़र', 'Refer today'], amber: ['2-3 दिन में जाँच', 'Recheck in 2-3 days'], green: ['ठीक', 'No danger sign'] };
 
 // Beat map: every house on the ASHA's round, coloured by who needs care there. No map key needed.
-export default function VillageMap({ visits, onOpen }) {
+// `top` floats over the map; `sheet` is the bottom panel when no house is selected.
+export default function VillageMap({ visits, onOpen, top, sheet }) {
+  const t = useT();
   const el = useRef(null);
   const map = useRef(null);
   const layer = useRef(null);
@@ -18,13 +21,12 @@ export default function VillageMap({ visits, onOpen }) {
   const house = HOUSES.find((h) => h.id === sel);
 
   useEffect(() => {
-    const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).fitBounds(HOUSES.map((h) => h.pos), { padding: [36, 36] });
+    const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).fitBounds(HOUSES.map((h) => h.pos), { paddingTopLeft: [30, 130], paddingBottomRight: [30, 190] });
     // OpenStreetMap's own tiles: free and keyless. shortcut: fine for a demo's traffic, a real rollout needs its own tile server.
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(m);
-    L.control.zoom({ position: 'topright' }).addTo(m);
-    m.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    m.attributionControl.setPrefix(false);
     m.on('click', () => setSel(null));
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
@@ -57,52 +59,66 @@ export default function VillageMap({ visits, onOpen }) {
 
   return (
     <div className="beat">
-      <div className="beat-filters" role="group" aria-label="Show on map">
-        {Object.entries(CARE).map(([type, c]) => (
-          <button key={type} className={`filter ${show[type] ? 'is-on' : ''}`} style={{ '--c': c.color, '--t': c.tint }} aria-pressed={show[type]} onClick={() => setShow((s) => ({ ...s, [type]: !s[type] }))}>
-            <CareBadge type={type} size={22} />
-            {c.hi} <b>{count(type)}</b>
-          </button>
-        ))}
+      <div className="beat-map" ref={el} role="application" aria-label={t('घरों का नक्शा', 'Village map of households')} />
+
+      <div className="beat-top">
+        {top}
+        <div className="beat-filters" role="group" aria-label={t('नक्शे पर दिखाएँ', 'Show on map')}>
+          {Object.entries(CARE).map(([type, c]) => (
+            <button key={type} className={`filter ${show[type] ? 'is-on' : ''}`} style={{ '--c': c.color, '--t': c.tint }} aria-pressed={show[type]} onClick={() => setShow((s) => ({ ...s, [type]: !s[type] }))}>
+              <CareBadge type={type} size={22} />
+              {t(c.hi, c.short)} <b>{count(type)}</b>
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="beat-map" ref={el} role="application" aria-label="Village map of households" />
+      <div className="map-zoom">
+        <button onClick={() => map.current.zoomIn()} aria-label={t('पास से', 'Zoom in')}>+</button>
+        <button onClick={() => map.current.zoomOut()} aria-label={t('दूर से', 'Zoom out')}>−</button>
+      </div>
 
-      <AnimatePresence mode="wait">
-        {house ? (
-          <motion.div key={house.id} className="house-card" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
-            <div className="house-head">
-              <b>{house.family}</b>
-              <a className="house-route" href={`https://www.google.com/maps/dir/?api=1&destination=${house.pos.join(',')}`} target="_blank" rel="noreferrer">रास्ता ↗</a>
-            </div>
-            {house.care.length === 0 && <p className="muted small">इस घर में अभी कोई देखभाल बाकी नहीं। No care due.</p>}
-            <ul className="house-care">
-              {house.care.map((c, i) => {
-                if (c.type === 'anc') {
-                  const p = PATIENTS.find((x) => x.id === c.patient);
-                  const v = visits[p.id];
+      <div className="map-sheet">
+        <span className="sheet-grip" aria-hidden />
+        <AnimatePresence mode="wait">
+          {house ? (
+            <motion.div key={house.id} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}>
+              <div className="house-head">
+                <b>{t(house.family, house.family.replace(' ka ghar', "'s house"))}</b>
+                <span className="house-acts">
+                  <a className="house-route" href={`https://www.google.com/maps/dir/?api=1&destination=${house.pos.join(',')}`} target="_blank" rel="noreferrer">{t('रास्ता', 'Directions')} ↗</a>
+                  <button className="house-x" onClick={() => setSel(null)} aria-label={t('बंद करें', 'Close')}>×</button>
+                </span>
+              </div>
+              {house.care.length === 0 && <p className="muted small">{t('इस घर में अभी कोई देखभाल बाकी नहीं।', 'No care due in this house.')}</p>}
+              <ul className="house-care">
+                {house.care.map((c, i) => {
+                  if (c.type === 'anc') {
+                    const p = PATIENTS.find((x) => x.id === c.patient);
+                    const v = visits[p.id];
+                    return (
+                      <li key={i}>
+                        <CareBadge type="anc" />
+                        <span className="hc-main"><b>{p.name}</b><span className="muted">{p.weeks} {t('हफ़्ते', 'weeks')} · {v ? <span className={`st-${v.level}`}>{t(...LEVEL_TEXT[v.level])}</span> : `${t('पिछला BP', 'last BP')} ${p.lastBP}`}</span></span>
+                        <button className="btn btn-go small" onClick={() => onOpen(p.id)}>{v ? t('फिर से', 'Redo') : t('विज़िट', 'Visit')} ›</button>
+                      </li>
+                    );
+                  }
                   return (
                     <li key={i}>
-                      <CareBadge type="anc" />
-                      <span className="hc-main"><b>{p.name}</b><span className="muted">{p.weeks} हफ़्ते · {v ? <span className={`st-${v.level}`}>{LEVEL_TEXT[v.level]}</span> : `पिछला BP ${p.lastBP}`}</span></span>
-                      <button className="btn btn-go small" onClick={() => onOpen(p.id)}>{v ? 'फिर से' : 'विज़िट'} ›</button>
+                      <CareBadge type={c.type} />
+                      <span className="hc-main"><b>{c.who}</b><span className="muted">{c.due}</span></span>
+                      <span className="soon">{t('अगला मॉड्यूल', 'Next module')}</span>
                     </li>
                   );
-                }
-                return (
-                  <li key={i}>
-                    <CareBadge type={c.type} />
-                    <span className="hc-main"><b>{c.who}</b><span className="muted">{c.due}</span></span>
-                    <span className="soon">अगला मॉड्यूल</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </motion.div>
-        ) : (
-          <p key="hint" className="beat-hint muted">घर पर दबाइए · Tap a house to see who needs care</p>
-        )}
-      </AnimatePresence>
+                })}
+              </ul>
+            </motion.div>
+          ) : (
+            <motion.div key="default" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>{sheet}</motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

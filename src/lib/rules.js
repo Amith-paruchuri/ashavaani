@@ -62,10 +62,10 @@ const CONDITION_TITLE = {
 // Follow-up questions the ASHA should ask, each tied to a symptom it confirms or rules out.
 export const FOLLOWUPS = {
   hypertension: [
-    { key: 'blurredVision', hi: 'क्या आँखों के आगे धुंधला दिखता है?' },
-    { key: 'epigastricPain', hi: 'क्या पेट के ऊपर दर्द है?' },
-    { key: 'faceSwelling', hi: 'क्या चेहरे या हाथों पर सूजन है?' },
-    { key: 'headache', hi: 'क्या सिर में तेज़ दर्द है?' },
+    { key: 'blurredVision', hi: 'क्या आँखों के आगे धुंधला दिखता है?', en: 'Is her vision blurred?' },
+    { key: 'epigastricPain', hi: 'क्या पेट के ऊपर दर्द है?', en: 'Does she have upper stomach pain?' },
+    { key: 'faceSwelling', hi: 'क्या चेहरे या हाथों पर सूजन है?', en: 'Is her face or are her hands swollen?' },
+    { key: 'headache', hi: 'क्या सिर में तेज़ दर्द है?', en: 'Does she have a severe headache?' },
   ],
 };
 

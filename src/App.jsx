@@ -72,12 +72,15 @@ export default function App() {
     <UiLang.Provider value={ui}>
     <MotionConfig reducedMotion="user">
       {!login && desktop ? (
-        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />
+        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onDemo={(l) => { setLogin(l); demo(); }} />
       ) : (
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
+        {auto && (screen === 'visit' || screen === 'alert') && (
+          <div className="demo-banner" role="status">▶ {ui === 'en' ? 'Demo playing by itself' : 'डेमो अपने आप चल रहा है'} <button onClick={() => setAuto(false)}>{ui === 'en' ? 'Stop' : 'रोकें'}</button></div>
+        )}
         <div className="app-scroll" ref={mainRef}>
-        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
-        {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} onDemo={demo} />}
+        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onDemo={(l) => { setLogin(l); demo(); }} />}
+        {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} />}
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
         {login && screen === 'portals' && <Portals visits={visits} care={care} />}
         {login && screen === 'care' && house && (

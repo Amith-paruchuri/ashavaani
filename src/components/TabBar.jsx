@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Icon } from './Icons.jsx';
+import { Icon, TabIcon } from './Icons.jsx';
 import { PATIENTS } from '../lib/store.js';
 import { speechSupported, useSpeech, speak } from '../lib/speech.js';
 import { useT } from '../lib/i18n.js';
@@ -25,7 +25,7 @@ export default function TabBar({ screen, onGo, visits, onOpen }) {
 
   const tab = (id, icon, hi, en) => (
     <button className={`tab ${screen === id ? 'is-on' : ''}`} aria-current={screen === id ? 'page' : undefined} onClick={() => { sp.stop(); onGo(id); }}>
-      <Icon name={icon} size={24} />
+      <TabIcon name={icon} size={28} />
       <span>{t(hi, en)}</span>
     </button>
   );

@@ -4,7 +4,7 @@ import VillageMap from './VillageMap.jsx';
 import { useT } from '../lib/i18n.js';
 
 // Home: the village map fills the screen, with the next visit in the bottom panel.
-export default function MapHome({ visits, care, onOpen, onOpenCare, onDemo }) {
+export default function MapHome({ visits, care, onOpen, onOpenCare }) {
   const t = useT();
   const done = Object.keys(visits).length;
   const next = PATIENTS.find((p) => !visits[p.id]);
@@ -26,17 +26,13 @@ export default function MapHome({ visits, care, onOpen, onOpenCare, onDemo }) {
       <span className="next-kicker">{t('अगली विज़िट', 'Next visit')}{house && ` · ${t(house.family, house.family.replace(' ka ghar', "'s house"))}`}</span>
       <b className="next-name">{next.name}</b>
       <span className="muted">{next.weeks} {t('हफ़्ते', 'weeks pregnant')} · {t('पिछला BP', 'last BP')} {next.lastBP}</span>
-      <div className="next-acts">
-        <button className="btn btn-go" onClick={() => onOpen(next.id)}>{t('विज़िट शुरू करें', 'Start visit')} ›</button>
-        <button className="btn btn-quiet" onClick={onDemo}>▶ {t('डेमो देखिए', 'Watch the demo')}</button>
-      </div>
+      <button className="btn btn-go wide" style={{ marginTop: 10 }} onClick={() => onOpen(next.id)}>{t('विज़िट शुरू करें', 'Start visit')} ›</button>
       <span className="muted small center">{t('किसी भी घर पर दबाइए', 'Tap any house to see who needs care')}</span>
     </div>
   ) : (
     <div className="next-visit">
       <b className="next-name">{t('आज की सब विज़िट पूरी', 'All visits done for today')}</b>
       <span className="muted small">{t('किसी भी घर पर दबाइए', 'Tap any house to see who needs care')}</span>
-      <button className="btn btn-quiet wide" onClick={onDemo}>▶ {t('डेमो देखिए', 'Watch the demo')}</button>
     </div>
   );
 

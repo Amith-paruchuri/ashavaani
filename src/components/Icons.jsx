@@ -38,17 +38,47 @@ export function CareBadge({ type, size = 30 }) {
   );
 }
 
-// AshaVaani app mark: a speech bubble holding a voice wave, on register-ink indigo.
+// AshaVaani app mark: आ, the first letter of आशा, speaking. Sari pink with a marigold voice arc.
 export function Logo({ size = 40 }) {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} role="img" aria-label="AshaVaani">
-      <rect width="64" height="64" rx="16" fill="#23317A" />
-      <path d="M14 18a6 6 0 016-6h24a6 6 0 016 6v18a6 6 0 01-6 6H30l-9 8v-8h-1a6 6 0 01-6-6V18z" fill="#fff" />
-      <g stroke="#E39B14" strokeWidth="3.4" strokeLinecap="round">
-        <path d="M23 24v6M29 20v14M35 22v10M41 25v4" />
-      </g>
-      <circle cx="49" cy="49" r="7" fill="#2E7D4F" stroke="#23317A" strokeWidth="2" />
-      <path d="M46 49l2.2 2.2L52.5 47" stroke="#fff" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label="AshaVaani">
+      <rect width="120" height="120" rx="28" fill="#C2185B" />
+      <text x="52" y="86" textAnchor="middle" fontSize="70" fontWeight="800" fill="#FFF8EE" fontFamily="Mukta, 'Noto Sans Devanagari', sans-serif">आ</text>
+      <path d="M88 46 q8 14 0 28" stroke="#F2B544" strokeWidth="7" fill="none" strokeLinecap="round" />
+      <path d="M99 38 q13 22 0 44" stroke="#F2B544" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.7" />
     </svg>
   );
+}
+
+// Multicoloured icons for the main tabs. `on` brightens them for the active tab.
+export function TabIcon({ name, size = 30 }) {
+  const art = {
+    map: <>
+      <path d="M3 7l7-3 8 3 7-3v17l-7 3-8-3-7 3z" fill="#DCEFD8" />
+      <path d="M10 4v17M18 7v17" stroke="#7FB77E" strokeWidth="1.6" />
+      <path d="M3 15c4-2 6 2 10 0s6-3 12-1" stroke="#7CC0E8" strokeWidth="2" fill="none" />
+      <path d="M17 3.5a4 4 0 014 4c0 3-4 7-4 7s-4-4-4-7a4 4 0 014-4z" fill="#E53935" />
+      <circle cx="17" cy="7.5" r="1.5" fill="#fff" />
+    </>,
+    list: <>
+      <rect x="5" y="4" width="18" height="21" rx="3" fill="#E3E8FF" />
+      <rect x="9" y="2.5" width="10" height="4" rx="1.5" fill="#23317A" />
+      <circle cx="9.5" cy="12" r="1.8" fill="#D81B60" /><rect x="13" y="11" width="7" height="2" rx="1" fill="#8C97C9" />
+      <circle cx="9.5" cy="17" r="1.8" fill="#0277BD" /><rect x="13" y="16" width="7" height="2" rx="1" fill="#8C97C9" />
+      <circle cx="9.5" cy="22" r="1.8" fill="#6A1B9A" /><rect x="13" y="21" width="5" height="2" rx="1" fill="#8C97C9" />
+    </>,
+    plug: <>
+      <rect x="3" y="8" width="11" height="12" rx="3" fill="#FFE2B0" />
+      <rect x="14" y="8" width="11" height="12" rx="3" fill="#CFE3FF" />
+      <path d="M6 12h5M6 16h5" stroke="#E39B14" strokeWidth="2" strokeLinecap="round" />
+      <path d="M17 12h5M17 16h5" stroke="#0277BD" strokeWidth="2" strokeLinecap="round" />
+      <path d="M11 14h6" stroke="#2E7D4F" strokeWidth="3" strokeLinecap="round" />
+    </>,
+    gear: <>
+      <path d="M14 3l2 3 3.5-1 .5 3.6 3.4 1.4-1.4 3.4 1.4 3.4-3.4 1.4-.5 3.6-3.5-1-2 3-2-3-3.5 1-.5-3.6L4.6 18.2 6 14.8 4.6 11.4 8 10l.5-3.6L12 7.4z" fill="#D9CCF3" />
+      <circle cx="14" cy="14.8" r="4.4" fill="#6A1B9A" />
+      <circle cx="14" cy="14.8" r="1.8" fill="#F2B544" />
+    </>,
+  }[name];
+  return <svg viewBox="0 0 28 28" width={size} height={size} aria-hidden="true">{art}</svg>;
 }

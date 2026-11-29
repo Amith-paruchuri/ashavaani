@@ -7,6 +7,7 @@ import { presentSymptoms } from '../lib/extract.js';
 import { MicButton } from '../components/Voice.jsx';
 import { ASHA } from '../lib/store.js';
 import { useT } from '../lib/i18n.js';
+import TrendCharts from '../components/TrendChart.jsx';
 
 const LEVEL_WORD = { red: 'खतरे का संकेत', amber: 'ध्यान दीजिए', green: 'सब ठीक लग रहा है' };
 const LEVEL_EN = { red: 'Danger sign', amber: 'Needs a recheck', green: 'No danger sign found' };
@@ -75,6 +76,8 @@ export default function Alert({ patient, record: initial, onSave, onBack, auto }
           </ul>
         </div>
       )}
+
+      <div className="alert-trend"><TrendCharts patient={patient} saved={{ record }} /></div>
 
       <AnimatePresence mode="wait">
         {q ? (

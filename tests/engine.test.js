@@ -98,3 +98,11 @@ test('sugar visit: high sugar and stopped medicines is amber', () => {
   assert.equal(r.sugar, 320);
   assert.equal(evaluateCare(r).level, 'amber');
 });
+
+test('GDM: "sugar 2 ghante baad 152" in pregnancy is possible gestational diabetes', () => {
+  const r = buildRecord({ womanText: 'बहुत प्यास लगती है', ashaText: 'बीपी 116 बाय 76, वजन 64 किलो, शुगर दो घंटे बाद 152' });
+  assert.equal(r.sugar, 152);
+  const e = evaluate(r);
+  assert.equal(e.level, 'amber');
+  assert.equal(e.title.en, 'Possible gestational diabetes (GDM)');
+});

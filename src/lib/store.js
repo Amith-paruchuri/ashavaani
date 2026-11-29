@@ -4,6 +4,7 @@ export const PATIENTS = [
   {
     id: 'sunita', name: 'Sunita Devi', hi: 'सुनीता', age: 24, weeks: 34, village: 'Rampur', husband: 'Ramesh',
     lastBP: '138/88', lastVisit: '14 Nov',
+    history: [{ wk: 20, sys: 118, dia: 76 }, { wk: 26, sys: 126, dia: 80, sugar: 124 }, { wk: 30, sys: 138, dia: 88 }],
     sample: {
       woman: 'दो दिन से सिर में बहुत दर्द है, पैर सूज गए हैं, आँखों के आगे धुंधला दिखता है',
       asha: 'बीपी 150 बाय 100, दोनों पैरों में सूजन, वजन 62 किलो, बच्चा ठीक हिल रहा है',
@@ -12,6 +13,7 @@ export const PATIENTS = [
   {
     id: 'meena', name: 'Meena Kumari', hi: 'मीना', age: 29, weeks: 36, village: 'Rampur', husband: 'Suresh',
     lastBP: '132/84', lastVisit: '12 Nov',
+    history: [{ wk: 24, sys: 124, dia: 80 }, { wk: 28, sys: 128, dia: 82, sugar: 132 }, { wk: 32, sys: 132, dia: 84 }],
     sample: {
       woman: 'थोड़ी थकान रहती है, बाकी सब ठीक है',
       asha: 'बीपी 142 बाय 92, वजन 66 किलो, पैरों में हल्की सूजन, बच्चा ठीक हिल रहा है',
@@ -20,6 +22,7 @@ export const PATIENTS = [
   {
     id: 'pooja', name: 'Pooja Yadav', hi: 'पूजा', age: 21, weeks: 28, village: 'Chandpur', husband: 'Ajay',
     lastBP: '118/76', lastVisit: '10 Nov',
+    history: [{ wk: 16, sys: 116, dia: 74 }, { wk: 22, sys: 118, dia: 76, sugar: 110 }],
     sample: {
       woman: 'कल से बच्चा कम हिल रहा है, खून नहीं आया',
       asha: 'बीपी 118 बाय 76, वजन 54 किलो',
@@ -28,9 +31,46 @@ export const PATIENTS = [
   {
     id: 'rekha', name: 'Rekha Singh', hi: 'रेखा', age: 26, weeks: 22, village: 'Chandpur', husband: 'Vikram',
     lastBP: '112/74', lastVisit: '8 Nov',
+    history: [{ wk: 14, sys: 110, dia: 70 }, { wk: 18, sys: 112, dia: 74 }],
     sample: {
       woman: 'सब ठीक है, खाना अच्छे से खा रही हूँ',
       asha: 'बीपी 110 बाय 72, वजन 51 किलो, कोई सूजन नहीं, बच्चा ठीक हिल रहा है',
+    },
+  },
+  {
+    id: 'anita', name: 'Anita Kumari', hi: 'अनीता', age: 26, weeks: 26, village: 'Rampur', husband: 'Prakash',
+    lastBP: '114/74', lastVisit: '9 Nov',
+    history: [{ wk: 12, sys: 108, dia: 70 }, { wk: 18, sys: 112, dia: 72 }, { wk: 22, sys: 114, dia: 74, sugar: 118 }],
+    sample: {
+      woman: 'बहुत प्यास लगती है, बार बार पेशाब आता है',
+      asha: 'बीपी 116 बाय 76, वजन 64 किलो, शुगर दो घंटे बाद 152',
+    },
+  },
+  {
+    id: 'shabnam', name: 'Shabnam Bano', hi: 'शबनम', age: 30, weeks: 32, village: 'Chandpur', husband: 'Irfan',
+    lastBP: '132/86', lastVisit: '11 Nov',
+    history: [{ wk: 16, sys: 118, dia: 76 }, { wk: 22, sys: 126, dia: 80, sugar: 126 }, { wk: 28, sys: 132, dia: 86 }],
+    sample: {
+      woman: 'थोड़ा सिर भारी रहता है, बाकी ठीक है',
+      asha: 'बीपी 138 बाय 88, वजन 70 किलो, बच्चा ठीक हिल रहा है',
+    },
+  },
+  {
+    id: 'lakshmi', name: 'Lakshmi', hi: 'लक्ष्मी', age: 19, weeks: 16, village: 'Rampur', husband: 'Raju',
+    lastBP: '104/66', lastVisit: '6 Nov',
+    history: [{ wk: 10, sys: 104, dia: 66 }],
+    sample: {
+      woman: 'पहले उल्टी होती थी, अब ठीक है',
+      asha: 'बीपी 106 बाय 68, वजन 47 किलो',
+    },
+  },
+  {
+    id: 'gudiya', name: 'Gudiya Yadav', hi: 'गुड़िया', age: 24, weeks: 38, village: 'Chandpur', husband: 'Kishan',
+    lastBP: '122/78', lastVisit: '13 Nov',
+    history: [{ wk: 26, sys: 118, dia: 76, sugar: 128 }, { wk: 32, sys: 120, dia: 78 }, { wk: 36, sys: 122, dia: 78 }],
+    sample: {
+      woman: 'शाम को पैरों में हल्की सूजन आती है',
+      asha: 'बीपी 124 बाय 80, वजन 68 किलो, बच्चा ठीक हिल रहा है',
     },
   },
 ];
@@ -72,6 +112,10 @@ export const HOUSES = [
   { id: 'h7', family: 'Sanjay ka ghar', pos: [28.3077, 77.3958], care: [{ type: 'imm', who: 'Priya, 16 months', due: 'DPT booster 1, MR-2', sample: 'Priya ko DPT booster aur MR-2 diye. Koi takleef nahi.' }] },
   { id: 'h8', family: 'Rajesh ka ghar', pos: [28.3118, 77.4003], care: [{ type: 'ncd', who: 'Shanti Devi, 52', due: 'BP 150/94 last month, recheck', sample: 'BP 184 by 112. Subah se sir mein bahut dard hai, aur ek taraf kamzori lag rahi hai.' }] },
   { id: 'h9', family: 'Mukesh ka ghar', pos: [28.3138, 77.3940], care: [] },
+  { id: 'h11', family: 'Prakash ka ghar', pos: [28.3127, 77.3995], care: [{ type: 'anc', patient: 'anita' }] },
+  { id: 'h12', family: 'Irfan ka ghar', pos: [28.3082, 77.3930], care: [{ type: 'anc', patient: 'shabnam' }] },
+  { id: 'h13', family: 'Raju ka ghar', pos: [28.3143, 77.3960], care: [{ type: 'anc', patient: 'lakshmi' }] },
+  { id: 'h14', family: 'Kishan ka ghar', pos: [28.3072, 77.4002], care: [{ type: 'anc', patient: 'gudiya' }] },
   { id: 'h10', family: 'Naresh ka ghar', pos: [28.3070, 77.3982], care: [{ type: 'imm', who: 'Rohan, 10 weeks', due: 'Penta-2, OPV-2, Rota-2', sample: 'Rohan ko Penta-2 aur OPV-2 lag gaye. Rota-2 nahi laga, stock khatam tha.' }] },
 ];
 

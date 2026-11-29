@@ -29,9 +29,10 @@ Around the visit:
 - **Map-first home** with a bottom tab bar: Map, Visits, a voice button in the middle (say a woman's name to open her visit), Portals and Settings.
 - **Sign-in screen** with a one-tap **demo** button. The prototype login stays on the device; a real launch uses the State NHM login with OTP.
 - **Village map** of the ASHA's beat (OpenStreetMap, no key): every house as a pin, coloured by who needs care there: pregnant woman (pink), child due for immunisation (blue), BP or diabetes follow-up (purple). Pregnant women's pins take the alert colour after a visit. Tap a house to see who lives there, start her visit, or get directions.
+- **BP and sugar trends, and GDM**: each woman's readings across the pregnancy are charted against the 140/90 and sugar 140 lines. A 2-hour 75 g OGTT value of 140 mg/dL or more flags possible gestational diabetes (national GDM guideline) and advises referral to the medical officer.
 - **Vaccine and BP / sugar visits**: tap a blue or purple house and speak once. For a child, the app ticks off the vaccines that were due and checks the WHO / IMNCI danger signs (not feeding, vomiting everything, fits, very drowsy, fast breathing). For an elder, it reads BP and sugar and checks for heart attack or stroke signs. Red, amber or green with the reason, a ring on the house pin, and the result in the U-WIN and NCD portal exports. Cut-offs in `src/lib/care.js` (`NCD_LIMITS`), to be reviewed by a clinician before any pilot.
 - **Languages**: the ASHA picks every language she hears on her round. Hindi and Hinglish work end to end today; Bhojpuri, Marathi, Bengali, Telugu, Tamil and Kannada are listed as coming next.
-- **Portal plugins**: each visit is prepared in the fields of JANANI (ANC), U-WIN (immunisation) and the NCD portal, with JSON export. ABDM / ABHA and a voice keyboard for official apps are the next steps.
+- **Government portals**: JANANI, U-WIN and the NCD portal have no public API for outside apps, so each visit is prepared in their fields with JSON export, and the screen says so plainly. ABDM has a public developer sandbox and is the next step (health information provider, with the woman's consent). The U-WIN and NCD logos are shown only to identify the portals; AshaVaani is not affiliated with them.
 
 ## Run it
 

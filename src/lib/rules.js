@@ -43,6 +43,12 @@ export const RULES = [
     when: (r) => raisedBP(r) && !severeBP(r),
     why: (r) => ({ hi: `${bpText(r)} बढ़ा हुआ है`, en: `${bpText(r)} is raised` }),
   },
+  // National GDM guideline (MoHFW, DIPSI): 75 g OGTT, 2-hour plasma glucose of 140 mg/dL or more.
+  {
+    id: 'gdm', level: 'amber', condition: 'gdm',
+    when: (r) => r.sugar >= 140,
+    why: (r) => ({ hi: `शुगर ${r.sugar} (2 घंटे, 75 ग्राम OGTT) 140 या ज़्यादा: MO को भेजिए`, en: `Sugar ${r.sugar} at 2 hours (75 g OGTT) is 140 or more: refer to the medical officer` }),
+  },
   { id: 'feet-swelling', level: 'amber', condition: 'oedema', when: feetOnlySwelling, why: () => ({ hi: 'पैरों में सूजन', en: 'Swelling of feet' }) },
   { id: 'fever', level: 'amber', condition: 'infection', when: (r) => has(r, 'fever'), why: () => ({ hi: 'बुखार', en: 'Fever' }) },
 ];
@@ -57,6 +63,7 @@ const CONDITION_TITLE = {
   infection: { hi: 'संभावित संक्रमण', en: 'Possible infection' },
   hypertension: { hi: 'BP बढ़ा हुआ', en: 'Raised blood pressure' },
   oedema: { hi: 'पैरों में सूजन', en: 'Swelling of feet' },
+  gdm: { hi: 'संभावित गर्भकालीन मधुमेह (GDM)', en: 'Possible gestational diabetes (GDM)' },
 };
 
 // Follow-up questions the ASHA should ask, each tied to a symptom it confirms or rules out.

@@ -113,6 +113,7 @@ export function Register({ record, compact }) {
   const t = useT();
   const rows = [];
   if (record.systolic) rows.push({ id: `bp${record.systolic}${record.diastolic}`, label: 'BP', value: `${record.systolic}/${record.diastolic}`, flag: record.systolic >= 140 || record.diastolic >= 90 });
+  if (record.sugar) rows.push({ id: `sg${record.sugar}`, label: t('शुगर (2 घंटे)', 'Sugar (2 h OGTT)'), value: `${record.sugar}`, flag: record.sugar >= 140 });
   if (record.weight) rows.push({ id: `wt${record.weight}`, label: t('वज़न', 'Weight'), value: `${record.weight} kg` });
   if (record.weeks) rows.push({ id: `wk${record.weeks}`, label: t('हफ़्ते', 'Weeks'), value: `${record.weeks}` });
   for (const s of presentSymptoms(record)) {

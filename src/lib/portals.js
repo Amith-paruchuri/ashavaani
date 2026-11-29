@@ -14,6 +14,7 @@ export function ancRows(visits) {
       'Weeks of pregnancy': v.record.weeks || p.weeks,
       'BP (mmHg)': v.record.systolic ? `${v.record.systolic}/${v.record.diastolic}` : '',
       'Weight (kg)': v.record.weight || '',
+      'Sugar, OGTT 2 h (mg/dL)': v.record.sugar || '',
       'Danger signs': presentSymptoms(v.record).map((s) => SYMPTOM_BY_KEY[s.key].en).join('; '),
       'Risk level': v.level.toUpperCase(),
       'Referred': v.level === 'red' ? 'Yes, FRU' : 'No',

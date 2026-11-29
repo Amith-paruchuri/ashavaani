@@ -8,10 +8,11 @@ import { ASHA } from '../lib/store.js';
 import { useT } from '../lib/i18n.js';
 
 // Desktop landing page: what AshaVaani is in one look, a one-click demo, and the ASHA sign-in.
-export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
+export default function Landing({ langs, onLangs, ui, onUi, onLogin, onDemo }) {
   const t = useT();
   const signIn = useRef(null);
-  const demo = () => onLogin({ name: ASHA.name, demo: true });
+  const tryIt = () => onLogin({ name: ASHA.name, demo: true });
+  const watch = () => onDemo({ name: ASHA.name, demo: true });
   const toSignIn = () => signIn.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
   return (
@@ -21,7 +22,7 @@ export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
         <div className="ld-actions">
           <UiPicker ui={ui} onUi={onUi} />
           <button className="btn btn-quiet" onClick={toSignIn}>{t('ASHA लॉगिन', 'ASHA sign in')}</button>
-          <button className="btn btn-go" onClick={demo}>▶ {t('डेमो देखिए', 'Try the demo')}</button>
+          <button className="btn btn-go" onClick={watch}>▶ {t('डेमो देखिए', 'Watch the demo')}</button>
         </div>
       </header>
 
@@ -32,10 +33,10 @@ export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
           'India’s ASHA health workers speak each home visit in their own language. AshaVaani writes the register, checks it against fixed medical danger signs, and tells her when to send a woman to hospital.',
         )}</p>
         <div className="ld-cta">
-          <button className="btn btn-go" onClick={demo}>▶ {t('डेमो देखिए', 'Try the demo')}</button>
-          <button className="btn btn-quiet" onClick={toSignIn}>{t('ASHA लॉगिन', 'ASHA sign in')}</button>
+          <button className="btn btn-go" onClick={watch}>▶ {t('डेमो देखिए (40 सेकंड)', 'Watch the demo (40 s)')}</button>
+          <button className="btn btn-quiet" onClick={tryIt}>{t('खुद आज़माइए', 'Try it yourself')}</button>
         </div>
-        <p className="ld-note">{t('डेमो के लिए किसी अकाउंट की ज़रूरत नहीं। यह सहायता है, निदान नहीं।', 'No account needed for the demo. Decision support, not a diagnosis.')}</p>
+        <p className="ld-note">{t('डेमो के लिए किसी अकाउंट की ज़रूरत नहीं। यह सहायता है, निदान नहीं।', 'The demo plays a whole visit by itself. No account needed. Decision support, not a diagnosis.')}</p>
       </motion.section>
 
       <section className="ld-card"><RoundGraphic /></section>
@@ -48,7 +49,7 @@ export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
       <section className="ld-signin" ref={signIn}>
         <div className="ld-signin-copy">
           <h2>{t('ASHA लॉगिन', 'Sign in as an ASHA')}</h2>
-          <p>{t('अपना नंबर और PIN डालिए, या ऊपर डेमो देखिए।', 'Use your mobile number and PIN, or press Try the demo to look around first.')}</p>
+          <p>{t('अपना नंबर और PIN डालिए, या ऊपर डेमो देखिए।', 'Use your mobile number and PIN, or press Try it yourself to look around first.')}</p>
           <ul>
             <li>{t('गाँव का नक्शा: किस घर में क्या देखभाल बाकी है', 'Village map: which house needs what care today')}</li>
             <li>{t('बोलकर विज़िट: गर्भवती महिला, बच्चों के टीके, BP और शुगर', 'Voice visits: pregnancy, child vaccines, BP and sugar')}</li>

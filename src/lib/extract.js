@@ -53,6 +53,7 @@ export function normalise(text) {
 const BP_RE = /(\d{2,4})\s*(?:\/|by|bye|बाय|बाई|upar|ऊपर|over|ओवर|bata|बटा|on|पर)\s*(\d{2,4})/i;
 const WEIGHT_RE = /(\d{2,3}(?:\.\d)?)\s*(?:kilo|kg|किलो|केजी|kilogram)/i;
 const WEEKS_RE = /(\d{1,2})\s*(?:hafte|hafta|हफ्ते|हफ़्ते|हफ्ता|week)/i;
+const SUGAR_RE = /(?:sugar|shugar|शुगर|glucose|ग्लूकोज़?|ogtt)\D{0,16}(\d{2,3})/i;
 const MONTHS_RE = /(\d)\s*(?:mahine|mahina|महीने|महीना|month)/i;
 
 export function parseVitals(text) {
@@ -62,6 +63,9 @@ export function parseVitals(text) {
   if (bp) { v.systolic = Number(bp[1]); v.diastolic = Number(bp[2]); }
   const w = t.match(WEIGHT_RE);
   if (w) v.weight = Number(w[1]);
+  // Blood sugar; in pregnancy this is the 2-hour value of the 75 g OGTT ("sugar 2 ghante baad 152").
+  const sg = t.replace(/2\s*(?:ghante|घंटे|घण्टे|hours?|hrs?)/gi, ' ').match(SUGAR_RE);
+  if (sg) v.sugar = Number(sg[1]);
   const wk = t.match(WEEKS_RE);
   if (wk) v.weeks = Number(wk[1]);
   else {

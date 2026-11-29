@@ -5,6 +5,7 @@ import { Icon, CareBadge } from '../components/Icons.jsx';
 import { speechSupported } from '../lib/speech.js';
 import { LEVEL_TEXT } from './VillageMap.jsx';
 import { useT } from '../lib/i18n.js';
+import TrendCharts from '../components/TrendChart.jsx';
 
 // Visits tab: today's antenatal visits as a list.
 export default function Home({ visits, onOpen, onSummary }) {
@@ -53,6 +54,10 @@ export default function Home({ visits, onOpen, onSummary }) {
                   )}
                 </span>
               </button>
+              <details className="due-trend">
+                <summary>{t('BP और शुगर का ग्राफ़', 'BP and sugar trend')}</summary>
+                <TrendCharts patient={p} saved={v} />
+              </details>
             </li>
           );
         })}

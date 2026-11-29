@@ -9,6 +9,7 @@ import Login from './screens/Login.jsx';
 import Portals from './screens/Portals.jsx';
 import Settings from './screens/Settings.jsx';
 import CareVisit from './screens/CareVisit.jsx';
+import Landing from './screens/Landing.jsx';
 import TabBar from './components/TabBar.jsx';
 import { UiLang } from './lib/i18n.js';
 import { setSarvam } from './lib/speech.js';
@@ -23,7 +24,15 @@ export default function App() {
   const [login, setLogin] = useState(null);
   const [screen, setScreen] = useState('map');
   const [langs, setLangs] = useState(() => saved?.langs || ['hinglish']);
-  const [ui, setUi] = useState(() => saved?.ui || 'hi');
+  const [ui, setUi] = useState(() => saved?.ui || 'en');
+  // Laptops get the landing page and a full-screen layout; phones go straight into the app.
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 960px)').matches);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 960px)');
+    const on = (e) => setDesktop(e.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
   const [patientId, setPatientId] = useState(null);
   const [record, setRecord] = useState(null);
   const [visits, setVisits] = useState(loadVisits);
@@ -62,20 +71,9 @@ export default function App() {
   return (
     <UiLang.Provider value={ui}>
     <MotionConfig reducedMotion="user">
-      <div className="stage">
-      <aside className="intro" aria-label="About this demo">
-        <p className="intro-brand">आशावाणी <span>AshaVaani</span></p>
-        <h1>A doctor's judgement at every doorstep.</h1>
-        <p>ASHA workers record antenatal home visits by speaking Hindi. The app writes the register, checks fixed danger-sign rules, and tells her what to ask next and when to refer.</p>
-        <ol className="intro-steps">
-          <li><span>Pick <b>English</b> at the top if you like, then press <b>Try the demo</b>.</span></li>
-          <li><span>The village map opens. Pink pins are pregnant women, blue are children due for vaccines, purple are BP or sugar follow-ups.</span></li>
-          <li><span>Press <b>▶ Watch the demo</b> to see a whole visit play by itself in about a minute.</span></li>
-          <li><span>Or press <b>Start visit</b>, then the mic: consent, speak, check. The danger check, follow-up questions and referral slip follow.</span></li>
-        </ol>
-        <p className="intro-foot">Live voice needs Chrome or Edge and microphone access. No keys, no sign-up, all data stays in this browser.<br />Decision support only, not a diagnosis.</p>
-        <p className="intro-foot">Dr Amith Paruchuri, MBBS, AIIMS New Delhi · <a href="https://github.com/Amith-paruchuri/ashavaani">Source on GitHub</a></p>
-      </aside>
+      {!login && desktop ? (
+        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />
+      ) : (
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
         <div className="app-scroll" ref={mainRef}>
         {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
@@ -110,7 +108,7 @@ export default function App() {
         </div>
         {tabbed && <TabBar screen={screen} onGo={go} visits={visits} onOpen={open} />}
       </main>
-      </div>
+      )}
     </MotionConfig>
     </UiLang.Provider>
   );

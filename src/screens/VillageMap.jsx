@@ -21,7 +21,9 @@ export default function VillageMap({ visits, care = {}, onOpen, onOpenCare, top,
   const house = HOUSES.find((h) => h.id === sel);
 
   useEffect(() => {
-    const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).fitBounds(HOUSES.map((h) => h.pos), { paddingTopLeft: [30, 130], paddingBottomRight: [30, 190] });
+    const m = L.map(el.current, { zoomControl: false, scrollWheelZoom: false }).fitBounds(HOUSES.map((h) => h.pos), el.current.clientWidth > 900
+      ? { paddingTopLeft: [520, 60], paddingBottomRight: [80, 60] } // laptop: houses sit beside the floating card
+      : { paddingTopLeft: [30, 130], paddingBottomRight: [30, 190] });
     // OpenStreetMap's own tiles: free and keyless. shortcut: fine for a demo's traffic, a real rollout needs its own tile server.
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',

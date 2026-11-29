@@ -27,14 +27,16 @@ export function LangPicker({ langs, onChange }) {
 }
 
 // Prototype sign-in. Nothing is sent anywhere; the real app would use the State NHM login with OTP.
-export default function Login({ langs, onLangs, ui, onUi, onLogin }) {
+// compact: just the sign-in form and languages, for the desktop landing page's card.
+export default function Login({ langs, onLangs, ui, onUi, onLogin, compact }) {
   const t = useT();
   const [mobile, setMobile] = useState('');
   const [pin, setPin] = useState('');
   const valid = /^[6-9]\d{9}$/.test(mobile) && /^\d{4}$/.test(pin);
 
   return (
-    <section className="screen login">
+    <section className={compact ? 'login is-compact' : 'screen login'}>
+      {!compact && <>
       <UiPicker ui={ui} onUi={onUi} />
       <motion.div className="login-brand" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
         <Logo size={72} />
@@ -45,6 +47,7 @@ export default function Login({ langs, onLangs, ui, onUi, onLogin }) {
       <button className="btn btn-go wide login-demo" onClick={() => onLogin({ name: ASHA.name, demo: true })}>
         {t(<>डेमो देखिए <span className="muted">Try the demo, no sign-in</span></>, 'Try the demo')}
       </button>
+      </>}
 
       <h2 className="list-title">{t(<>आप कौन सी भाषाएँ सुनती हैं? <span className="muted">Languages on your round (choose any)</span></>, 'Languages on your round (choose any)')}</h2>
       <LangPicker langs={langs} onChange={onLangs} />
@@ -54,7 +57,7 @@ export default function Login({ langs, onLangs, ui, onUi, onLogin }) {
         <label>{t('मोबाइल नंबर', 'Mobile number')}<input inputMode="numeric" autoComplete="off" maxLength={10} value={mobile} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ''))} placeholder={t('10 अंकों का नंबर', '10-digit number')} /></label>
         <label>{t('4 अंकों का PIN', '4-digit PIN')}<input type="password" inputMode="numeric" autoComplete="off" maxLength={4} value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ''))} placeholder="••••" /></label>
         <button className="btn btn-quiet wide" disabled={!valid}>{t('लॉगिन करें', 'Sign in')}</button>
-        <p className="muted small center">Prototype: nothing is sent or stored except on this phone. A real launch uses the State NHM login with OTP, and never stores portal passwords.</p>
+        <p className="muted small center">{t('प्रोटोटाइप: कुछ भी भेजा या सेव नहीं होता। असली ऐप में राज्य NHM का OTP लॉगिन होगा।', 'Prototype: nothing is sent or stored. A real launch uses the State NHM login with OTP, and never stores portal passwords.')}</p>
       </form>
     </section>
   );

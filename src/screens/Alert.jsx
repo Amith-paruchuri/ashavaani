@@ -79,7 +79,7 @@ export default function Alert({ patient, record: initial, onSave, onBack, auto, 
       )}
 
       <AiOpinion on={ai && !auto} kind={`antenatal visit, ${patient.weeks} weeks pregnant, age ${patient.age}`}
-        notes={[initial.womanText && `Woman said: ${initial.womanText}`, initial.ashaText && `ASHA found: ${initial.ashaText}`, (patient.history || []).length && `Past readings: ${patient.history.map((h) => `${h.wk}w ${h.sys}/${h.dia}${h.sugar ? `, 2-hour OGTT sugar ${h.sugar} mg/dL` : ''}`).join(', ')}`].filter(Boolean).join('\n')}
+        notes={[initial.womanText && `Woman said: ${initial.womanText}`, initial.ashaText && `ASHA found: ${initial.ashaText}`, (patient.history || []).length && `Past readings: ${patient.history.map((h) => `week ${h.wk}: BP ${h.sys}/${h.dia}${h.sugar ? `, 2-hour OGTT sugar ${h.sugar} mg/dL` : ''}`).join('; ')}`].filter(Boolean).join('\n')}
         found={evaluate(initial).reasons.map((r) => r.en).join('; ')} />
 
       <div className="alert-trend"><TrendCharts patient={patient} saved={{ record }} /></div>

@@ -111,6 +111,11 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 #card { position: absolute; inset: 0; background: var(--red); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
 #card b { font-size: 132px; font-weight: 800; line-height: 1; letter-spacing: -.01em; } #card span { font-size: 46px; font-weight: 700; margin-top: 18px; color: #FFE2B8; }
 #lower { background: #fff; border-left: 10px solid var(--mari); padding: 14px 28px; } #lower b { display: block; font-size: 40px; font-weight: 800; color: var(--ink); } #lower span { font-size: 26px; font-weight: 700; color: var(--muted); }
+#minutes { color: #fff; } #minutes b { display: block; font-size: 150px; font-weight: 800; color: var(--mari); line-height: .95; } #minutes span { font-size: 40px; font-weight: 700; }
+#portalLine { color: #fff; font-size: 48px; font-weight: 800; line-height: 1.15; }
+.carecard { width: 520px; height: 112px; background: #fff; border-radius: 28px; box-shadow: 0 12px 30px rgba(27,34,64,.12); display: flex; align-items: center; gap: 22px; padding: 0 28px; font-size: 40px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.carecard i { width: 56px; height: 56px; border-radius: 50%; flex: none; }
+.impact { display: flex; flex-direction: column; align-items: flex-start; width: 720px; } .impact b { font-size: 130px; font-weight: 800; line-height: 1; } .impact span { font-size: 38px; font-weight: 700; color: var(--muted); }
 #credit { font-size: 30px; font-weight: 700; color: var(--muted); white-space: nowrap; }
 #endline { font-size: 52px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
 </style>
@@ -127,7 +132,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
   <div id="stat" class="abs"><b id="statN">0</b><span>ASHA workers across India</span></div>
   <div id="lower" class="abs"><b>Dr Amith Paruchuri</b><span>MBBS, AIIMS New Delhi</span></div>
   <div id="anim" class="abs ph ph-anim" style="width:620px;height:720px">
-    <div class="tag">ANIMATION · TEAM TO ANIMATE</div>
+    <div class="tag" id="animTag">ANIMATION · TEAM TO ANIMATE</div>
     <svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true">
       <!-- pregnant woman -->
       <circle cx="190" cy="150" r="52" fill="#8D5A3B"/><path d="M138 150a52 52 0 0 1 104 0c0-50-104-50-104 0z" fill="#2B1C14"/>
@@ -142,6 +147,14 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
     </svg>
   </div>
   <div id="bubble" class="abs"></div>
+  <div id="care0" class="abs carecard"><i style="background:var(--pink)"></i>Pregnant women</div>
+  <div id="care1" class="abs carecard"><i style="background:#F48FB1"></i>Newborn babies</div>
+  <div id="care2" class="abs carecard"><i style="background:var(--blue)"></i>Children's vaccines</div>
+  <div id="care3" class="abs carecard"><i style="background:var(--purple)"></i>BP and blood sugar</div>
+  <div id="minutes" class="abs"><b id="minutesN">0 min</b><span>of handwriting for every visit</span></div>
+  <div id="portalLine" class="abs">…then typed again into<br>government portals</div>
+  <div id="imp1" class="abs impact"><span>Writing a visit</span><b id="impMin">10 min</b><span>hours back every week for every ASHA</span></div>
+  <div id="imp2" class="abs impact"><span>Nearly</span><b style="color:var(--ink)">3 crore</b><span>pregnancies in India every year</span></div>
   <div id="warn" class="abs">Warning sign of preeclampsia</div>
 
   <div id="lockup" class="abs">
@@ -155,12 +168,13 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
   <div id="lg1" class="abs legend"><i style="background:var(--pink)"></i>Pregnant woman</div>
   <div id="lg2" class="abs legend"><i style="background:var(--blue)"></i>Child due for vaccines</div>
   <div id="lg3" class="abs legend"><i style="background:var(--purple)"></i>BP or sugar follow-up</div>
+  <div id="lg4" class="abs legend"><i style="background:linear-gradient(90deg,var(--pink) 50%,var(--blue) 50%)"></i>Two needs, one house</div>
   <div id="c2" class="abs call">Tap. Start.<br>Ask consent.</div>
   <div id="c3" class="abs call">She speaks.<br>It writes.</div>
-  <div id="c3s" class="abs call s">Hindi, Hinglish, every danger word.</div>
+  <div id="c3s" class="abs call s">22 Indian languages. Every danger word.</div>
   <div id="c4" class="abs call">Read back.<br>Confirmed.</div>
   <div id="c5" class="abs call" style="color:#fff">Danger sign.</div>
-  <div id="c5s" class="abs call s" style="color:#FFE2B8">Fixed medical rules, not guesswork.</div>
+  <div id="c5s" class="abs call s" style="color:#FFE2B8">Checked against fixed medical rules.</div>
   <div id="c6" class="abs call">What to<br>ask next.</div>
   <div id="c7" class="abs call">Back on<br>the map.</div>
   <div id="pt1" class="abs portal"><i style="background:var(--pink)"></i>JANANI<span>format ready ✓</span></div>
@@ -206,10 +220,17 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
       <div class="scr" id="s-map">
         <div class="mapbg">
           <svg viewBox="0 0 408 888" width="408" height="888" style="position:absolute;inset:0" aria-hidden="true">
-            <rect x="20" y="210" width="150" height="120" rx="10" fill="#DDE8CF"/><rect x="240" y="420" width="140" height="150" rx="10" fill="#DDE8CF"/>
-            <path d="M-10 610 L420 300" stroke="#fff" stroke-width="22"/><path d="M120 190 L150 900" stroke="#fff" stroke-width="16"/>
-            <path d="M-10 470 L420 470" stroke="#fff" stroke-width="12"/><path d="M290 190 L270 700" stroke="#fff" stroke-width="12"/>
-            <path d="M200 520 Q260 560 330 545" stroke="#fff" stroke-width="10" fill="none"/>
+            <rect x="0" y="0" width="408" height="888" fill="#EEF0E6"/>
+            <rect x="12" y="200" width="140" height="110" rx="8" fill="#D9E7C8"/><rect x="250" y="590" width="150" height="120" rx="8" fill="#D9E7C8"/><rect x="0" y="660" width="120" height="120" rx="8" fill="#E3EDCF"/>
+            <path d="M-20 360 C 80 330, 120 420, 210 395 S 340 330, 430 380" stroke="#9CC8E8" stroke-width="20" fill="none" stroke-linecap="round"/>
+            <ellipse cx="300" cy="245" rx="34" ry="20" fill="#9CC8E8"/>
+            <path d="M-10 610 L420 300" stroke="#fff" stroke-width="18"/><path d="M120 190 L150 900" stroke="#fff" stroke-width="14"/>
+            <path d="M-10 470 L420 470" stroke="#fff" stroke-width="10"/><path d="M290 190 L270 700" stroke="#fff" stroke-width="10"/>
+            <path d="M200 520 Q260 560 330 545" stroke="#fff" stroke-width="8" fill="none"/>
+            <path d="M150 395 L200 395" stroke="#C9B48F" stroke-width="8"/>
+            <rect x="40" y="250" width="18" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="70" y="262" width="18" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="190" y="240" width="16" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="205" y="300" width="20" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="250" y="300" width="18" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="330" y="290" width="16" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="360" y="350" width="16" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="170" y="370" width="16" height="14" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="215" y="410" width="18" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="40" y="420" width="16" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="90" y="455" width="20" height="14" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="320" y="455" width="16" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="355" y="410" width="16" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="120" y="500" width="20" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="170" y="540" width="20" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="300" y="520" width="20" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="330" y="560" width="18" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="220" y="590" width="16" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="60" y="600" width="20" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="260" y="640" width="18" height="14" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="110" y="640" width="16" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="350" y="640" width="16" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="30" y="520" width="18" height="16" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/><rect x="380" y="500" width="20" height="12" rx="2" fill="#E2D6C3" stroke="#CBBCA4" stroke-width="1.5"/>
+            <text x="330" y="232" font-size="12" font-weight="700" fill="#4A7FA8" font-family="Mukta">pond</text>
+            <text x="20" y="385" font-size="12" font-weight="700" fill="#4A7FA8" font-family="Mukta">canal</text>
           </svg>
         </div>
         <div id="pins"></div>
@@ -276,7 +297,7 @@ const { clamp, lerp, ease, spring, popIn, press, shake } = OM;
 const $ = id => document.getElementById(id);
 const u = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const eo = ease.expoOut, io = ease.cubicInOut;
-const DUR = 120, FPS = 30;
+const DUR = 157, FPS = 30;
 window.__meta = { dur: DUR, fps: FPS, w: 1920, h: 1080 };
 
 // Every element is placed by its centre: place(el, cx, cy, scale, opacity, rot).
@@ -289,18 +310,22 @@ const fadeIO = (t, a, b, f = 0.35) => Math.min(u(t, a, a + f), 1 - u(t, b - f, b
 
 // ---------- voiceover lines (placeholder captions until the real VO arrives) ----------
 const VO = [
-  [0.4, 9.6, "This is an ASHA worker. There are ten lakh of them, and for most Indian families she is the first health worker they ever see."],
-  [10.2, 21.6, "A woman eight months pregnant tells her: “Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai.” To a busy ASHA it sounds like tiredness. To a doctor, it is a warning sign of preeclampsia."],
-  [22.2, 29.6, "I'm Dr Amith Paruchuri, from AIIMS New Delhi. I built AshaVaani, so every ASHA carries a doctor's judgement in her own voice."],
-  [30.4, 41.6, "She signs in, and her whole village is on the map. Pink is a pregnant woman. Blue, a child due for vaccines. Purple, a BP or sugar follow-up."],
-  [42.2, 49.6, "She taps Sunita's house, starts the visit, and asks the family for consent, by voice."],
-  [50.4, 64.6, "Sunita speaks in her own words. The ASHA adds what she measured. AshaVaani writes the register while they talk: blood pressure, weight, and every danger sign."],
-  [65.4, 72.8, "It reads everything back. One “haan”, or a spoken correction, and it's confirmed."],
-  [73.6, 87.6, "Then fixed medical rules, not guesswork, check for danger. Red. Possible preeclampsia. Refer today. And it always shows why."],
-  [88.4, 97.6, "It tells her what to ask next. Upper stomach pain? Yes. The alert updates."],
-  [98.4, 107.6, "One tap makes a referral slip for the hospital, or calls 108."],
-  [108.4, 115.8, "Every visit goes back on the map, ready in the format of national portals like JANANI, U-WIN and the NCD portal. In Hindi, or in English."],
-  [116.4, 119.6, "AshaVaani. A doctor's judgement, at every doorstep."],
+  [0.4, 12.8, "In the remotest villages of India, the only health worker most families ever meet is an ASHA. She's a woman from their own village, trained for a few weeks. Not a doctor. There are nearly ten lakh of them, looking after hundreds of millions of people."],
+  [13.2, 23.8, "Every day she walks from house to house. She checks on pregnant women and newborn babies, children due for vaccines, and measures blood pressure and sugar for the elderly. Families talk to her in their own language and dialect."],
+  [24.2, 33.8, "Everything she hears, she writes by hand into thick paper registers. Then she types it all again into government portals. That's about ten minutes of writing for every single visit."],
+  [34.2, 45.8, "And sometimes, the most important words get missed. A woman, eight months pregnant, tells her: “Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai.” My head has hurt for two days, my feet are swollen, and things look blurry."],
+  [46.2, 59.8, "To a busy ASHA, who was never trained in clinical medicine, this can sound like simple tiredness. But to a doctor, it's a warning sign of preeclampsia: dangerously high blood pressure in pregnancy, and one of the leading causes of mothers dying in India."],
+  [60.2, 67.8, "I'm Dr Amith Paruchuri, from AIIMS New Delhi. I built AshaVaani, so every ASHA has a doctor's judgement with her, just by speaking."],
+  [68.2, 79.8, "When she signs in, her whole village is on one map. Pink means a pregnant woman lives there. Blue, a child due for vaccines. Purple, someone who needs a BP or sugar check. One house can need more than one."],
+  [80.2, 85.8, "She taps Sunita's house, and asks the family if she can record. They say haan."],
+  [86.2, 101.8, "Now Sunita simply talks, in her own language. AshaVaani understands twenty-two Indian languages. Then the ASHA says what she measured: BP one-fifty by hundred, swelling in both feet, weight sixty-two kilos. As they speak, the register fills itself in. No writing."],
+  [102.2, 107.8, "It reads everything back. She says haan, or corrects it just by speaking."],
+  [108.2, 119.8, "Then AshaVaani checks the visit against fixed medical rules, the same warning signs doctors look for. Here, the screen turns red. Possible preeclampsia. Send her to the hospital today. And it shows exactly why."],
+  [120.2, 126.8, "It even tells her what to ask next. Upper stomach pain? Yes. The warning gets stronger."],
+  [127.2, 132.8, "With one tap, it makes a referral note for the hospital, or calls 108 for an ambulance."],
+  [133.2, 140.6, "The visit goes back on the map, already in the format of government portals like JANANI, U-WIN and the NCD portal. Nothing to type twice."],
+  [141.0, 152.8, "A visit that took ten minutes of writing now takes under three. That's hours back every week for every ASHA. And for the nearly three crore women who get pregnant in India every year, a warning sign won't be missed just because nobody knew what it meant."],
+  [153.2, 156.8, "AshaVaani. A doctor's judgement, at every doorstep."],
 ];
 // Chunk each line into short captions, timed by word count.
 const SUBS = [];
@@ -330,9 +355,11 @@ $('reg').innerHTML = REG.map(([l, v, r], i) => `<div class="row" id="rg${i}"><sp
 
 // ---------- map pins (screen coords) ----------
 const HOUSE = '<svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>';
-const PINS = [[92, 300, 'pink', 1], [228, 266, 'blue'], [330, 330, 'purple'], [190, 390, 'pink'], [64, 440, 'purple'], [300, 430, 'pink'], [140, 520, 'blue'], [350, 520, 'blue'], [240, 560, 'pink'], [60, 580, 'blue']];
+// One colour per kind of care; houses with two needs get a split pin.
+const PINS = [[92, 300, ['pink'], 1], [228, 276, ['blue', 'purple']], [338, 330, ['purple']], [190, 440, ['pink', 'blue']], [64, 440, ['purple']], [300, 430, ['pink', 'purple']], [140, 520, ['blue']], [350, 520, ['blue']], [240, 570, ['pink']], [60, 590, ['blue']]];
 const COL = { pink: '#D81B60', blue: '#0277BD', purple: '#6A1B9A' };
-$('pins').innerHTML = PINS.map(([x, y, c, sun], i) => `<div class="pin" id="pin${i}" style="left:${x}px;top:${y}px"><div class="tear" style="background:${COL[c]}"></div>${sun ? '<div class="ring" id="ring"></div>' : ''}${HOUSE}</div>`).join('');
+const pinBg = (cs) => cs.length === 1 ? COL[cs[0]] : `linear-gradient(90deg, ${COL[cs[0]]} 50%, ${COL[cs[1]]} 50%)`;
+$('pins').innerHTML = PINS.map(([x, y, c, sun], i) => `<div class="pin" id="pin${i}" style="left:${x}px;top:${y}px"><div class="tear" style="background:${pinBg(c)}"></div>${sun ? '<div class="ring" id="ring"></div>' : ''}${HOUSE}</div>`).join('');
 
 // ---------- screens inside the phone: [id, enter time, mode] ----------
 const SCREENS = [['s-splash', 29.4, 'fade'], ['s-login', 31.6, 'push'], ['s-map', 34.4, 'push'], ['s-consent', 45.4, 'push'], ['s-speak', 49.8, 'push'], ['s-check', 64.9, 'push'], ['s-alert', 73.3, 'iris'], ['s-map', 108.2, 'back']];
@@ -485,7 +512,7 @@ function seekSync(t) {
   const L = 520;
   const call = (id, a, b, y) => { const k = popIn(t, a, { rise: 40 }); place($(id), L, y + k.dy, 1, Math.min(k.op, 1 - u(t, b - 0.3, b))); $(id).style.transformOrigin = 'center'; };
   const callL = (id, a, b, y) => { const k = popIn(t, a, { rise: 30 }); const el = $(id); el.style.opacity = Math.min(k.op, 1 - u(t, b - 0.3, b)); el.style.visibility = el.style.opacity > 0 ? 'visible' : 'hidden'; el.style.transform = `translate(${180}px,${y + k.dy}px)`; };
-  callL('c1', 35.0, 42.0, 300); callL('lg1', 37.4, 42.0, 470); callL('lg2', 38.6, 42.0, 560); callL('lg3', 40.0, 42.0, 650);
+  callL('c1', 35.0, 42.3, 300); callL('lg1', 36.6, 42.3, 470); callL('lg2', 37.8, 42.3, 560); callL('lg3', 39.0, 42.3, 650); callL('lg4', 40.2, 42.3, 740);
   callL('c2', 42.4, 49.6, 380);
   callL('c3', 51.2, 64.6, 330); callL('c3s', 53.2, 64.6, 560);
   callL('c4', 66.0, 72.8, 400);
@@ -505,18 +532,59 @@ function seekSync(t) {
   const sIn = eo(u(t, 98.6, 99.5)), sOut = ease.expoIn(u(t, 107.2, 107.9));
   place($('slip'), lerp(PX - 40, 600, sIn * (1 - sOut)), 540, lerp(0.7, 1, sIn * (1 - sOut)), Math.min(sIn * 3, 1) * (1 - u(t, 107.7, 107.95)), -2.5 * sIn);
 
-  // captions
-  const s = SUBS.find(([a, b]) => t >= a && t < b);
-  const sb = $('subs'); sb.textContent = s ? s[2] : ''; sb.style.visibility = s ? 'visible' : 'hidden';
 }
 
-window.__seek = async t => { seekSync(t); return true; };
+const CARES = [0, 1, 2, 3];
+const KNOTS = [[0,0],[13,9.8],[13.8,10.6],[34.6,10.95],[35.2,11.6],[46,13.2],[47.2,14.4],[48.4,15.6],[49.6,16.8],[51,17.9],[51.9,18.8],[59.4,20.5],[60.3,21.4],[60.7,21.8],[64.4,26.6],[65.4,27.6],[66.4,28.6],[67.4,29.4],[68.4,30.4],[80.2,42.2],[86.4,50.4],[101.9,64.9],[108.3,73.3],[120,88],[127,98.2],[133,108.2],[140.6,115.4],[153,115.6],[154,116.6],[157,120]];
+function warp(T) {
+  for (let i = 1; i < KNOTS.length; i++) { const [a, oa] = KNOTS[i - 1], [b, ob] = KNOTS[i]; if (T <= b) return lerp(oa, ob, clamp((T - a) / (b - a), 0, 1)); }
+  return KNOTS[KNOTS.length - 1][1];
+}
+
+// Scenes only the new script has, driven by film time T.
+function seekNew(T) {
+  const pn = $('panel');
+  // 13.8 to 24: the ASHA's round. Four kinds of care pop in beside the animation.
+  CARES.forEach((c, i) => { const k = popIn(T, 15.0 + i * 1.6, { rise: 40 }); place($('care' + i), 1290, 300 + i * 150 + k.dy, k.s, Math.min(k.op, 1 - u(T, 23.6, 24.0))); });
+  if (T > 13.8 && T < 24.2) { $('animTag').textContent = 'ANIMATION · ASHA VISITING HOUSES'; } else $('animTag').textContent = 'ANIMATION · TEAM TO ANIMATE';
+  // 24 to 34.4: her paper registers (B-roll 3), full frame, with the time it costs
+  if (T > 23.8 && T < 34.6) {
+    const side = { x: 620, y: 500, w: 640, h: 740 }, full = { x: 960, y: 520, w: 1700, h: 900 };
+    const k = eo(u(T, 23.8, 24.6)) * (1 - ease.expoInOut(u(T, 33.6, 34.4)));
+    const r = { x: lerp(side.x, full.x, k), y: lerp(side.y, full.y, k), w: lerp(side.w, full.w, k), h: lerp(side.h, full.h, k) };
+    pn.style.width = r.w + 'px'; pn.style.height = r.h + 'px'; place(pn, r.x, r.y, 1, 1);
+    $('pTag').textContent = 'B-ROLL 3'; $('pWhat').textContent = 'Her paper registers, page after page of handwriting';
+    for (const id of ['pTag', 'pWhat', 'pNote']) $(id).style.opacity = k > 0.6 ? 1 : 0;
+    place($('anim'), 620, 500, 1, 1 - k);
+  }
+  const mn = popIn(T, 26.0, { rise: 30 }); const mo = Math.min(mn.op, 1 - u(T, 33.2, 33.6));
+  const mw = $('minutes'); mw.style.opacity = mo; mw.style.visibility = mo > 0 ? 'visible' : 'hidden'; mw.style.transform = `translate(170px,${600 + mn.dy}px)`;
+  $('minutesN').textContent = `${Math.round(10 * ease.cubicOut(u(T, 26.0, 27.6)))} min`;
+  const pf = popIn(T, 29.2, { rise: 30 }); const po = Math.min(pf.op, 1 - u(T, 33.2, 33.6));
+  const pw = $('portalLine'); pw.style.opacity = po; pw.style.visibility = po > 0 ? 'visible' : 'hidden'; pw.style.transform = `translate(1000px,${700 + pf.dy}px)`;
+  // 141 to 153: the impact, beside the phone
+  if (T > 140.4 && T < 153.4) { place($('tg'), 520, 520, 1, 1 - u(T, 140.4, 140.8)); place($('c7'), 0, 0, 1, 0); }
+  const i1 = popIn(T, 141.4, { rise: 40 }), i2 = popIn(T, 146.6, { rise: 40 });
+  const out = 1 - u(T, 152.6, 153.0);
+  place($('imp1'), 560, 360 + i1.dy, i1.s, Math.min(i1.op, out));
+  place($('imp2'), 560, 640 + i2.dy, i2.s, Math.min(i2.op, out));
+  $('impMin').textContent = T < 142.6 ? '10 min' : 'under 3 min';
+  $('impMin').style.color = T < 142.6 ? 'var(--red)' : 'var(--leaf)';
+}
+
+function seekFilm(T) {
+  seekSync(warp(T));
+  seekNew(T);
+  const s = SUBS.find(([a, b]) => T >= a && T < b);
+  const sb = $('subs'); sb.textContent = s ? s[2] : ''; sb.style.visibility = s ? 'visible' : 'hidden';
+}
+window.__seek = async t => { seekFilm(t); return true; };
 window.__ready = document.fonts.ready
   .then(() => Promise.all(['800 40px Mukta', '700 40px Mukta', '700 30px Kalam'].map(f => document.fonts.load(f, 'अआ Aa'))))
-  .then(() => { seekSync(0); return true; });
+  .then(() => { seekFilm(0); return true; });
 const q = new URLSearchParams(location.search);
-if (q.has('t')) __ready.then(() => seekSync(parseFloat(q.get('t'))));
-if (q.has('play')) __ready.then(() => { const t0 = performance.now() - (parseFloat(q.get('from') || 0) * 1000); (function loop() { seekSync(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); });
+if (q.has('t')) __ready.then(() => seekFilm(parseFloat(q.get('t'))));
+if (q.has('play')) __ready.then(() => { const t0 = performance.now() - (parseFloat(q.get('from') || 0) * 1000); (function loop() { seekFilm(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); });
 </script>
 </body>
 </html>

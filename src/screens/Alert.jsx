@@ -8,11 +8,12 @@ import { MicButton } from '../components/Voice.jsx';
 import { ASHA } from '../lib/store.js';
 import { useT } from '../lib/i18n.js';
 import TrendCharts from '../components/TrendChart.jsx';
+import AiOpinion from '../components/AiOpinion.jsx';
 
 const LEVEL_WORD = { red: 'खतरे का संकेत', amber: 'ध्यान दीजिए', green: 'सब ठीक लग रहा है' };
 const LEVEL_EN = { red: 'Danger sign', amber: 'Needs a recheck', green: 'No danger sign found' };
 
-export default function Alert({ patient, record: initial, onSave, onBack, auto }) {
+export default function Alert({ patient, record: initial, onSave, onBack, auto, ai }) {
   const t = useT();
   const [record, setRecord] = useState(initial);
   const [showReferral, setShowReferral] = useState(false);
@@ -76,6 +77,10 @@ export default function Alert({ patient, record: initial, onSave, onBack, auto }
           </ul>
         </div>
       )}
+
+      <AiOpinion on={ai && !auto} kind={`antenatal visit, ${patient.weeks} weeks pregnant, age ${patient.age}`}
+        notes={[initial.womanText && `Woman said: ${initial.womanText}`, initial.ashaText && `ASHA found: ${initial.ashaText}`, (patient.history || []).length && `Past BP: ${patient.history.map((h) => `${h.wk}w ${h.sys}/${h.dia}${h.sugar ? ` sugar ${h.sugar}` : ''}`).join(', ')}`].filter(Boolean).join('\n')}
+        found={evaluate(initial).reasons.map((r) => r.en).join('; ')} />
 
       <div className="alert-trend"><TrendCharts patient={patient} saved={{ record }} /></div>
 

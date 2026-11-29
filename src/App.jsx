@@ -86,6 +86,7 @@ export default function App() {
         {login && screen === 'care' && house && (
           <CareVisit
             key={careKey}
+            ai={aiKeySet}
             house={house}
             item={house.care[Number(careIdx)]}
             onBack={() => go('map')}
@@ -103,6 +104,7 @@ export default function App() {
             patient={patient}
             record={record}
             auto={auto}
+            ai={aiKeySet}
             onBack={() => go('visit')}
             onSave={(r, ev) => { setVisits((v) => ({ ...v, [patient.id]: { level: ev.level, record: r, at: Date.now() } })); go('map'); }}
           />

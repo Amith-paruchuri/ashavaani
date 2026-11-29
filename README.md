@@ -73,7 +73,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Danger rules | Our own deterministic engine, unit tested | No |
 | Map | OpenStreetMap tiles through Leaflet | No |
 | Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
-| Optional LLM | `LLM_API_KEY` in `.env` (see `.env.example`). Without it the app shows "AI key not set" and uses the built-in rules | Optional |
+| AI second opinion | Same `SARVAM_API_KEY`: Sarvam's chat model reads each visit and adds concerns for the ASHA to check. It can never clear a rule's alert. Without the key the fixed rules work alone | Optional |
 
 Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The Vercel link runs the same Sarvam route as a small server function (`api/stt.js`), with a per-visitor and daily limit. The GitHub Pages backup has no server, so it always uses the free browser voice.
 

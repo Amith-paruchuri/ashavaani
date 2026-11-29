@@ -106,3 +106,12 @@ test('GDM: "sugar 2 ghante baad 152" in pregnancy is possible gestational diabet
   assert.equal(e.level, 'amber');
   assert.equal(e.title.en, 'Possible gestational diabetes (GDM)');
 });
+
+import { cleanOpinion } from '../lib/ai.js';
+test('AI opinion: bad levels become amber, junk and overflow are dropped', () => {
+  const o = cleanOpinion('Sure! {"concerns":[{"level":"green","sign":"Pale","why":"x"},{"level":"red","sign":"Bleeding"},{},{"sign":"a"},{"sign":"b"},{"sign":"c"}]}');
+  assert.equal(o.concerns.length, 4);
+  assert.equal(o.concerns[0].level, 'amber');
+  assert.equal(o.concerns[1].level, 'red');
+  assert.deepEqual(cleanOpinion('not json'), { concerns: [] });
+});

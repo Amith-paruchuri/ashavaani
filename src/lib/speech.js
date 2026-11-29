@@ -8,6 +8,25 @@ export const setSarvam = (on) => { sarvam = Boolean(on) && typeof MediaRecorder 
 export const sarvamOn = () => sarvam;
 export const speechSupported = Boolean(Recognition) || typeof MediaRecorder !== 'undefined';
 
+// Which microphone to use. Empty means the computer's default (which on a Mac can be a nearby iPhone).
+const MIC_KEY = 'ashavaani.mic';
+export const getMic = () => { try { return localStorage.getItem(MIC_KEY) || ''; } catch { return ''; } };
+export const setMic = (id) => { try { localStorage.setItem(MIC_KEY, id || ''); } catch { /* private mode */ } };
+export async function openMic() {
+  const id = getMic();
+  if (id) {
+    try { return await navigator.mediaDevices.getUserMedia({ audio: { deviceId: { exact: id } } }); }
+    catch { /* chosen mic unplugged or gone: fall back to the default */ }
+  }
+  return navigator.mediaDevices.getUserMedia({ audio: true });
+}
+export async function listMics() {
+  const all = await navigator.mediaDevices.enumerateDevices();
+  return all.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
+}
+// Sarvam's live speech-to-text takes at most 30 s per clip, so long talk is sent in pieces.
+const CHUNK_MS = 25_000;
+
 // Live speech recognition with interim text, plus a mic level for the waveform.
 export function useSpeech(lang = 'hi-IN') {
   const [listening, setListening] = useState(false);
@@ -30,7 +49,7 @@ export function useSpeech(lang = 'hi-IN') {
 
   const startMeter = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const stream = await openMic();
       const ctx = new AudioContext();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
@@ -52,31 +71,43 @@ export function useSpeech(lang = 'hi-IN') {
     stopMeter();
   }, []);
 
-  // Sarvam path: record a clip, send it to our server, hand back the text (with an English line for other languages).
+  // Sarvam path: record in pieces under 30 s, send each to our server, add the text as it comes back
+  // (with an English line for languages other than Hindi and English).
   const startSarvam = async () => {
     setError(''); setListening(true);
     await startMeter();
     const stream = audioRef.current?.stream;
     if (!stream) { setListening(false); setError('microphone blocked'); return; }
-    const rec = new MediaRecorder(stream);
-    const chunks = [];
-    rec.ondataavailable = (e) => chunks.push(e.data);
-    rec.onstop = async () => {
-      stopMeter();
-      setInterim('…');
+    let stopped = false;
+    let pending = 0;
+    const finish = () => { if (stopped && pending === 0) { setInterim(''); setListening(false); } };
+    const send = async (chunks, type) => {
+      pending++; setInterim('…');
       try {
-        const type = (rec.mimeType || 'audio/webm').split(';')[0];
         const r = await fetch(`${import.meta.env.BASE_URL}api/stt`, { method: 'POST', headers: { 'Content-Type': type }, body: new Blob(chunks, { type }) });
         const j = await r.json();
         if (!r.ok) throw new Error(j.error || r.status);
         const text = (j.english ? `${j.transcript} (${j.english})` : j.transcript).trim();
-        onFinalRef.current(text, text ? 1 : 0);
+        if (text) onFinalRef.current(text, 1);
       } catch (e) { setError(String(e.message || e)); }
-      setInterim('');
-      setListening(false);
+      pending--; finish();
     };
-    recRef.current = rec;
-    rec.start();
+    const piece = () => {
+      const rec = new MediaRecorder(stream);
+      const chunks = [];
+      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        clearTimeout(rec.timer);
+        if (chunks.length) send(chunks, (rec.mimeType || 'audio/webm').split(';')[0]);
+        if (!stopped) piece(); else { stopMeter(); finish(); }
+      };
+      rec.timer = setTimeout(() => rec.state === 'recording' && rec.stop(), CHUNK_MS);
+      recRef.current = { stop: () => { stopped = true; if (rec.state === 'recording') rec.stop(); }, abort: () => { stopped = true; if (rec.state === 'recording') rec.stop(); } };
+      rec.start();
+    };
+    // A Bluetooth or iPhone mic that drops mid-sentence ends the track: keep what was said and tell her.
+    stream.getAudioTracks().forEach((tr) => { tr.onended = () => { setError('microphone disconnected'); recRef.current?.stop(); }; });
+    piece();
   };
 
   const start = useCallback((onFinal) => {

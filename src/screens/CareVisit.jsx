@@ -4,6 +4,7 @@ import { MicButton, Transcript } from '../components/Voice.jsx';
 import { CareBadge, CARE } from '../components/Icons.jsx';
 import { useSpeech, speak, streamText } from '../lib/speech.js';
 import { buildCareRecord, evaluateCare, CARE_SIGNS } from '../lib/care.js';
+import AiOpinion from '../components/AiOpinion.jsx';
 import { useT } from '../lib/i18n.js';
 
 const LEVEL = { red: ['खतरे का संकेत', 'Danger sign'], amber: ['ध्यान दीजिए', 'Needs follow-up'], green: ['सब ठीक लग रहा है', 'No danger sign found'] };
@@ -13,7 +14,7 @@ const PROMPT = {
 };
 
 // A vaccine visit for a child, or a BP / sugar follow-up for an elder: speak once, then fixed rules decide.
-export default function CareVisit({ house, item, onBack, onSave }) {
+export default function CareVisit({ house, item, onBack, onSave, ai }) {
   const t = useT();
   const [text, setText] = useState('');
   const [typed, setTyped] = useState('');
@@ -63,6 +64,7 @@ export default function CareVisit({ house, item, onBack, onSave }) {
           </div>
         )}
         <div className="action"><p className="action-line">{t(ev.action.hi, ev.action.en)}</p></div>
+        <AiOpinion on={ai} kind={item.type === 'imm' ? 'child vaccine visit' : 'adult BP and sugar check'} notes={text} found={ev.reasons.map((r) => r.en).join('; ')} />
         <div className="alert-actions">
           {ev.level === 'red' && <a className="btn btn-danger" href="tel:108">{t('108 पर कॉल करें', 'Call 108')}</a>}
           <button className="btn btn-go" onClick={() => onSave(live, ev)}>{t('विज़िट सेव करें', 'Save visit')}</button>

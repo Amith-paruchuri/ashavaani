@@ -236,7 +236,7 @@ export default function Visit({ patient, onBack, onDone, auto }) {
             {step === 'confirm' && <button className="btn btn-go small" onClick={finish}>{t('हाँ, सही है', 'Yes, correct')}</button>}
           </div>
         </div>
-        {sp.error && sp.error !== 'unsupported' && <p className="warn small">{t('माइक की समस्या', 'Microphone problem')}: {sp.error}. {t('Chrome में माइक की अनुमति दीजिए।', 'Allow microphone access in Chrome.')}</p>}
+        {sp.error && sp.error !== 'unsupported' && <p className="warn small">{t('माइक की समस्या', 'Microphone problem')}: {sp.error}.{/not-allowed|blocked/.test(sp.error) && <> {t('ब्राउज़र में माइक की अनुमति दीजिए।', 'Allow microphone access in the browser.')}</>}</p>}
       </footer>
     </section>
   );

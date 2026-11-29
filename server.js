@@ -8,7 +8,24 @@ const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
 const keySet = Boolean(process.env.LLM_API_KEY);
 const sarvamKey = process.env.SARVAM_API_KEY || '';
 
+app.set('trust proxy', true); // Cloud Run sits behind a proxy; req.ip is then the visitor's address
 app.use(express.json({ limit: '50kb' }));
+
+// Usage limit for the paid speech route on a public link: per visitor per minute, and a daily total.
+// shortcut: counts live in memory (reset on restart, per instance), fine for one small instance; use a shared store if it scales out.
+const PER_MIN = Number(process.env.STT_PER_MIN) || 20;
+const PER_DAY = Number(process.env.STT_PER_DAY) || 500;
+const perIp = new Map();
+let day = { date: '', n: 0 };
+function allowStt(ip, now = Date.now()) {
+  const today = new Date(now).toISOString().slice(0, 10);
+  if (day.date !== today) day = { date: today, n: 0 };
+  if (day.n >= PER_DAY) return 'daily limit reached';
+  const recent = (perIp.get(ip) || []).filter((t) => now - t < 60_000);
+  if (recent.length >= PER_MIN) return 'too many requests, wait a minute';
+  recent.push(now); perIp.set(ip, recent); day.n++;
+  return '';
+}
 app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.get('/api/config', (_req, res) => res.json({ aiKeySet: keySet, sttKeySet: Boolean(sarvamKey) }));
 
@@ -17,6 +34,8 @@ app.get('/api/config', (_req, res) => res.json({ aiKeySet: keySet, sttKeySet: Bo
 app.post('/api/stt', express.raw({ type: 'audio/*', limit: '10mb' }), async (req, res) => {
   if (!sarvamKey) return res.status(503).json({ error: 'key not set' });
   if (!req.body?.length) return res.status(400).json({ error: 'no audio' });
+  const blocked = allowStt(req.ip);
+  if (blocked) return res.status(429).json({ error: blocked });
   const call = async (mode) => {
     const form = new FormData();
     form.append('file', new Blob([req.body], { type: req.get('content-type') }), 'speech.webm');

@@ -72,3 +72,29 @@ test('Sarvam Tamil translation: headache, swollen legs and blurry eyes are all f
   const r = buildRecord({ womanText: 'I have had a severe headache for 2 days, my legs are swollen, and my eyes appear blurry.' });
   assert.ok(r.symptoms.headache?.present && r.symptoms.swelling?.present && r.symptoms.blurredVision?.present);
 });
+
+import { buildCareRecord, evaluateCare } from '../src/lib/care.js';
+
+test('child vaccine visit: a sick child is red, vaccines ticked off', () => {
+  const r = buildCareRecord('imm', 'Penta-1, OPV-1 aur Rota-1 lag gaye. Bachcha doodh nahi pee raha, bahut sust hai.', 'Penta-1, OPV-1, Rota-1');
+  assert.deepEqual(r.vaccines.map((v) => v.given), [true, true, true]);
+  assert.equal(evaluateCare(r).level, 'red');
+});
+
+test('child vaccine visit: a missed dose is amber, "no fever" is not fever', () => {
+  const r = buildCareRecord('imm', 'Penta-2 aur OPV-2 lag gaye, Rota-2 nahi laga. Bukhar nahi hai.', 'Penta-2, OPV-2, Rota-2');
+  assert.deepEqual(r.vaccines.map((v) => v.given), [true, true, false]);
+  assert.equal(r.signs.fever, undefined);
+  assert.equal(evaluateCare(r).level, 'amber');
+});
+
+test('BP visit: very high BP with one-sided weakness is red; normal readings are green', () => {
+  assert.equal(evaluateCare(buildCareRecord('ncd', 'BP 184 by 112, sir mein bahut dard, ek taraf kamzori lag rahi hai')).level, 'red');
+  assert.equal(evaluateCare(buildCareRecord('ncd', 'BP 128 by 82, sugar 132, dawai roz le rahi hain')).level, 'green');
+});
+
+test('sugar visit: high sugar and stopped medicines is amber', () => {
+  const r = buildCareRecord('ncd', 'Sugar 320, dawai band kar di thi');
+  assert.equal(r.sugar, 320);
+  assert.equal(evaluateCare(r).level, 'amber');
+});

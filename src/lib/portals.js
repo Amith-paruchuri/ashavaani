@@ -21,6 +21,14 @@ export function ancRows(visits) {
   });
 }
 
-const dueOf = (type) => HOUSES.flatMap((h) => h.care.filter((c) => c.type === type).map((c) => ({ Household: h.family, Person: c.who, Due: c.due })));
-export const uwinRows = () => dueOf('imm');
-export const ncdRows = () => dueOf('ncd');
+// Every child or elder due on the beat, with the result once visited.
+const rowsOf = (type, care = {}) => HOUSES.flatMap((h) => h.care.map((c, i) => [c, care[`${h.id}:${i}`]]).filter(([c]) => c.type === type).map(([c, v]) => {
+  const row = { Household: h.family, Person: c.who, Due: c.due };
+  if (!v) return { ...row, Status: 'Not visited' };
+  const r = v.record;
+  if (type === 'imm') row['Given'] = r.vaccines.filter((x) => x.given).map((x) => x.name).join(', ');
+  else { row['BP (mmHg)'] = r.systolic ? `${r.systolic}/${r.diastolic}` : ''; row['Sugar (mg/dL)'] = r.sugar || ''; }
+  return { ...row, 'Visit date': new Date(v.at).toLocaleDateString('en-IN'), 'Risk level': v.level.toUpperCase(), Referred: v.level === 'red' ? 'Yes' : 'No' };
+}));
+export const uwinRows = (care) => rowsOf('imm', care);
+export const ncdRows = (care) => rowsOf('ncd', care);

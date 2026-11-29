@@ -11,7 +11,7 @@ export const LEVEL_TEXT = { red: ['आज रेफ़र', 'Refer today'], ambe
 
 // Beat map: every house on the ASHA's round, coloured by who needs care there. No map key needed.
 // `top` floats over the map; `sheet` is the bottom panel when no house is selected.
-export default function VillageMap({ visits, onOpen, top, sheet }) {
+export default function VillageMap({ visits, care = {}, onOpen, onOpenCare, top, sheet }) {
   const t = useT();
   const el = useRef(null);
   const map = useRef(null);
@@ -37,14 +37,15 @@ export default function VillageMap({ visits, onOpen, top, sheet }) {
     const g = layer.current;
     g.clearLayers();
     for (const h of HOUSES) {
-      const care = h.care.filter((c) => show[c.type]);
-      if (h.care.length && !care.length) continue;
-      const anc = h.care.find((c) => c.type === 'anc');
-      const lvl = anc && visits[anc.patient]?.level;
+      const shown = h.care.filter((c) => show[c.type]);
+      if (h.care.length && !shown.length) continue;
+      // The pin's ring shows the most urgent result of any visit in the house.
+      const lvls = h.care.map((c, i) => (c.type === 'anc' ? visits[c.patient]?.level : care[`${h.id}:${i}`]?.level)).filter(Boolean);
+      const lvl = ['red', 'amber', 'green'].find((l) => lvls.includes(l));
       // One colour per kind of care; a house needing two or three kinds gets a split pin.
-      const cols = [...new Set(care.map((c) => CARE[c.type].color))];
+      const cols = [...new Set(shown.map((c) => CARE[c.type].color))];
       const main = !cols.length ? '#8a93b5' : cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / cols.length}% ${((i + 1) * 100) / cols.length}%`).join(', ')})`;
-      const dots = care.map((c) => `<i style="background:${CARE[c.type].color}"></i>`).join('');
+      const dots = shown.map((c) => `<i style="background:${CARE[c.type].color}"></i>`).join('');
       const icon = L.divIcon({
         className: 'pin-host', iconSize: [40, 48], iconAnchor: [20, 46],
         html: `<div class="pin ${lvl ? `lvl-${lvl}` : ''} ${sel === h.id ? 'is-sel' : ''}" style="--c:${main}">${HOUSE_SVG}</div><span class="pin-dots">${dots}</span>`,
@@ -53,7 +54,7 @@ export default function VillageMap({ visits, onOpen, top, sheet }) {
         .on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(h.id); })
         .addTo(g);
     }
-  }, [show, visits, sel]);
+  }, [show, visits, care, sel]);
 
   useEffect(() => { if (house) map.current.panTo(house.pos, { animate: true }); }, [house]);
 
@@ -106,11 +107,12 @@ export default function VillageMap({ visits, onOpen, top, sheet }) {
                       </li>
                     );
                   }
+                  const v = care[`${house.id}:${i}`];
                   return (
                     <li key={i}>
                       <CareBadge type={c.type} />
-                      <span className="hc-main"><b>{c.who}</b><span className="muted">{c.due}</span></span>
-                      <span className="soon">{t('अगला मॉड्यूल', 'Next module')}</span>
+                      <span className="hc-main"><b>{c.who}</b><span className="muted">{v ? <span className={`st-${v.level}`}>{t(...LEVEL_TEXT[v.level])}</span> : c.due}</span></span>
+                      <button className="btn btn-go small" onClick={() => onOpenCare(`${house.id}:${i}`)}>{v ? t('फिर से', 'Redo') : t('विज़िट', 'Visit')} ›</button>
                     </li>
                   );
                 })}

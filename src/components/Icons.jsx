@@ -1,8 +1,8 @@
 // Small coloured icon set. Each care type has one colour used everywhere: cards, map pins, legend.
 export const CARE = {
-  anc: { color: '#D81B60', tint: '#FCE4EC', hi: 'गर्भवती', short: 'Pregnant', en: 'Pregnant (ANC)' },
-  imm: { color: '#0277BD', tint: '#E1F5FE', hi: 'टीकाकरण', short: 'Vaccines', en: 'Immunisation due' },
-  ncd: { color: '#6A1B9A', tint: '#F3E5F5', hi: 'BP / शुगर', short: 'BP / sugar', en: 'NCD follow-up' },
+  anc: { color: '#D81B60', tint: '#FCE4EC', hi: 'गर्भवती', short: 'Pregnant', en: 'Pregnant woman' },
+  imm: { color: '#0277BD', tint: '#E1F5FE', hi: 'टीकाकरण', short: 'Vaccines', en: 'Child vaccines' },
+  ncd: { color: '#6A1B9A', tint: '#F3E5F5', hi: 'BP / शुगर', short: 'BP / sugar', en: 'BP and sugar check' },
 };
 
 const P = {

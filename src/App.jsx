@@ -8,10 +8,11 @@ import Summary from './screens/Summary.jsx';
 import Login from './screens/Login.jsx';
 import Portals from './screens/Portals.jsx';
 import Settings from './screens/Settings.jsx';
+import CareVisit from './screens/CareVisit.jsx';
 import TabBar from './components/TabBar.jsx';
 import { UiLang } from './lib/i18n.js';
 import { setSarvam } from './lib/speech.js';
-import { PATIENTS, loadVisits, saveVisits, loadLogin, saveLogin } from './lib/store.js';
+import { PATIENTS, HOUSES, loadVisits, saveVisits, loadLogin, saveLogin, loadCare, saveCare } from './lib/store.js';
 
 const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
 
@@ -26,12 +27,15 @@ export default function App() {
   const [patientId, setPatientId] = useState(null);
   const [record, setRecord] = useState(null);
   const [visits, setVisits] = useState(loadVisits);
+  const [care, setCare] = useState(loadCare);
+  const [careKey, setCareKey] = useState(null);
   const [aiKeySet, setAiKeySet] = useState(false);
   const [sttKeySet, setSttKeySet] = useState(false);
   const [auto, setAuto] = useState(false);
   const patient = PATIENTS.find((p) => p.id === patientId);
 
   useEffect(() => { saveVisits(visits); }, [visits]);
+  useEffect(() => { saveCare(care); }, [care]);
   useEffect(() => { if (login) saveLogin({ ...login, langs, ui }); }, [login, langs, ui]);
   useEffect(() => { document.documentElement.lang = ui === 'en' ? 'en' : 'hi'; }, [ui]);
   const mainRef = useRef(null);
@@ -48,6 +52,9 @@ export default function App() {
 
   const go = (s) => { window.speechSynthesis?.cancel(); if (TABBED.includes(s)) setAuto(false); setScreen(s); };
   const open = (id) => { setPatientId(id); go('visit'); };
+  const openCare = (key) => { setCareKey(key); go('care'); };
+  const [careHouse, careIdx] = (careKey || '').split(':');
+  const house = HOUSES.find((h) => h.id === careHouse);
   // One-tap demo: Sunita's whole visit plays by itself.
   const demo = () => { open(PATIENTS[0].id); setAuto(true); };
   const tabbed = login && TABBED.includes(screen);
@@ -72,9 +79,18 @@ export default function App() {
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
         <div className="app-scroll" ref={mainRef}>
         {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
-        {login && screen === 'map' && <MapHome visits={visits} onOpen={open} onDemo={demo} />}
+        {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} onDemo={demo} />}
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
-        {login && screen === 'portals' && <Portals visits={visits} />}
+        {login && screen === 'portals' && <Portals visits={visits} care={care} />}
+        {login && screen === 'care' && house && (
+          <CareVisit
+            key={careKey}
+            house={house}
+            item={house.care[Number(careIdx)]}
+            onBack={() => go('map')}
+            onSave={(rec, ev) => { setCare((c) => ({ ...c, [careKey]: { level: ev.level, record: rec, at: Date.now() } })); go('map'); }}
+          />
+        )}
         {login && screen === 'settings' && (
           <Settings ui={ui} onUi={setUi} langs={langs} onLangs={setLangs} aiKeySet={aiKeySet} sttKeySet={sttKeySet} onLogout={() => { saveLogin(null); setLogin(null); }} />
         )}
@@ -90,7 +106,7 @@ export default function App() {
             onSave={(r, ev) => { setVisits((v) => ({ ...v, [patient.id]: { level: ev.level, record: r, at: Date.now() } })); go('map'); }}
           />
         )}
-        {login && screen === 'summary' && <Summary visits={visits} onReset={() => setVisits({})} />}
+        {login && screen === 'summary' && <Summary visits={visits} onReset={() => { setVisits({}); setCare({}); }} />}
         </div>
         {tabbed && <TabBar screen={screen} onGo={go} visits={visits} onOpen={open} />}
       </main>

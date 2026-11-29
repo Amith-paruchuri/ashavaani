@@ -5,7 +5,7 @@ import { useT } from '../lib/i18n.js';
 
 // Plugins to national portals. Honest status: none of these portals has a public API for third-party apps,
 // so AshaVaani prepares the data in each portal's shape and the State NHM integration does the submission.
-export default function Portals({ visits }) {
+export default function Portals({ visits, care }) {
   const t = useT();
   const [copied, setCopied] = useState('');
   const copy = async (id, rows) => {
@@ -14,8 +14,8 @@ export default function Portals({ visits }) {
 
   const plugins = [
     { id: 'janani', icon: <CareBadge type="anc" size={40} />, name: 'JANANI (ANC / RCH)', hi: t('गर्भवती महिलाओं की जाँच', 'Antenatal check-ups'), rows: ancRows(visits), unit: 'ANC visits', status: 'ready' },
-    { id: 'uwin', icon: <CareBadge type="imm" size={40} />, name: 'U-WIN', hi: t('बच्चों का टीकाकरण', 'Child immunisation'), rows: uwinRows(), unit: 'children due', status: 'ready' },
-    { id: 'ncd', icon: <CareBadge type="ncd" size={40} />, name: 'NCD Portal', hi: t('BP और शुगर फ़ॉलो-अप', 'BP and sugar follow-up'), rows: ncdRows(), unit: 'follow-ups', status: 'ready' },
+    { id: 'uwin', icon: <CareBadge type="imm" size={40} />, name: 'U-WIN', hi: t('बच्चों का टीकाकरण', 'Child immunisation'), rows: uwinRows(care), unit: 'children due', status: 'ready' },
+    { id: 'ncd', icon: <CareBadge type="ncd" size={40} />, name: 'NCD Portal', hi: t('BP और शुगर फ़ॉलो-अप', 'BP and sugar follow-up'), rows: ncdRows(care), unit: 'follow-ups', status: 'ready' },
     { id: 'abdm', icon: <span className="care-badge" style={{ width: 40, height: 40, background: '#E8F5E9' }}><Icon name="plug" size={24} color="#2E7D4F" /></span>, name: 'ABDM / ABHA', hi: t('डिजिटल स्वास्थ्य रिकॉर्ड', 'Digital health record'), status: 'next', note: 'Health Information Provider integration in the ABDM sandbox, with the woman’s consent.' },
   ];
 

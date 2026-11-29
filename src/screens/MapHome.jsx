@@ -4,7 +4,7 @@ import VillageMap from './VillageMap.jsx';
 import { useT } from '../lib/i18n.js';
 
 // Home: the village map fills the screen, with the next visit in the bottom panel.
-export default function MapHome({ visits, onOpen, onDemo }) {
+export default function MapHome({ visits, care, onOpen, onOpenCare, onDemo }) {
   const t = useT();
   const done = Object.keys(visits).length;
   const next = PATIENTS.find((p) => !visits[p.id]);
@@ -42,7 +42,7 @@ export default function MapHome({ visits, onOpen, onDemo }) {
 
   return (
     <section className="screen maphome">
-      <VillageMap visits={visits} onOpen={onOpen} top={top} sheet={sheet} />
+      <VillageMap visits={visits} care={care} onOpen={onOpen} onOpenCare={onOpenCare} top={top} sheet={sheet} />
     </section>
   );
 }

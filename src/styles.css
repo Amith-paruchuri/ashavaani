@@ -164,7 +164,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .house-acts { display: flex; align-items: center; gap: 10px; }
 .house-x { border: 0; background: var(--paper); width: 30px; height: 30px; border-radius: 50%; font-size: 18px; color: var(--muted); }
 .leaflet-control-attribution { font-size: 10px; }
-.maphome { padding: 0; height: calc(100dvh - var(--tabbar)); min-height: 0; }
+.screen.maphome { padding: 0; height: calc(100dvh - var(--tabbar)); min-height: 0; }
 
 /* Constant bottom tab bar */
 .tabbar {
@@ -437,7 +437,7 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
   .app-scroll { height: 100%; overflow-y: auto; scrollbar-width: none; }
   .app-scroll::-webkit-scrollbar { display: none; }
   .screen { min-height: 100%; }
-  .maphome { height: calc(100% - var(--tabbar)); }
+  .screen.maphome { height: calc(100% - var(--tabbar)); min-height: 0; }
   .tabbar { width: 100%; max-width: none; }
   .dock { width: 100%; max-width: none; }
   .app:has(.lvl-red) { background: var(--sindoor); }

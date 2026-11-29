@@ -17,10 +17,12 @@ const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
 
 // Screen state machine: tab screens (map, list, summary, portals, settings) -> visit -> alert -> back to map.
 export default function App() {
-  const [login, setLogin] = useState(loadLogin);
+  // Always open on sign-in (with the language choice); only the language choices are remembered.
+  const [saved] = useState(loadLogin);
+  const [login, setLogin] = useState(null);
   const [screen, setScreen] = useState('map');
-  const [langs, setLangs] = useState(() => login?.langs || ['hinglish']);
-  const [ui, setUi] = useState(() => login?.ui || 'hi');
+  const [langs, setLangs] = useState(() => saved?.langs || ['hinglish']);
+  const [ui, setUi] = useState(() => saved?.ui || 'hi');
   const [patientId, setPatientId] = useState(null);
   const [record, setRecord] = useState(null);
   const [visits, setVisits] = useState(loadVisits);

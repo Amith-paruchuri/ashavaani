@@ -28,7 +28,7 @@ export function LangPicker({ langs, onChange }) {
 
 // Prototype sign-in. Nothing is sent anywhere; the real app would use the State NHM login with OTP.
 // compact: just the sign-in form and languages, for the desktop landing page's card.
-export default function Login({ langs, onLangs, ui, onUi, onLogin, onDemo, compact }) {
+export default function Login({ langs, onLangs, ui, onUi, onLogin, compact }) {
   const t = useT();
   const [mobile, setMobile] = useState('');
   const [pin, setPin] = useState('');
@@ -47,7 +47,6 @@ export default function Login({ langs, onLangs, ui, onUi, onLogin, onDemo, compa
       <button className="btn btn-go wide login-demo" onClick={() => onLogin({ name: ASHA.name, demo: true })}>
         {t(<>खुद आज़माइए <span className="muted">Try it yourself, no sign-in</span></>, 'Try it yourself')}
       </button>
-      {onDemo && <button className="btn btn-quiet wide" onClick={() => onDemo({ name: ASHA.name, demo: true })}>▶ {t('डेमो देखिए: पूरी विज़िट अपने आप', 'Watch the demo: a whole visit plays by itself')}</button>}
       </>}
 
       <h2 className="list-title">{t(<>आप कौन सी भाषाएँ सुनती हैं? <span className="muted">Languages on your round (choose any)</span></>, 'Languages on your round (choose any)')}</h2>

@@ -107,11 +107,18 @@ test('GDM: "sugar 2 ghante baad 152" in pregnancy is possible gestational diabet
   assert.equal(e.title.en, 'Possible gestational diabetes (GDM)');
 });
 
-import { cleanOpinion } from '../lib/ai.js';
+import { cleanOpinion, dropNormalSugar } from '../lib/ai.js';
 test('AI opinion: bad levels become amber, junk and overflow are dropped', () => {
   const o = cleanOpinion('Sure! {"concerns":[{"level":"green","sign":"Pale","why":"x"},{"level":"red","sign":"Bleeding"},{},{"sign":"a"},{"sign":"b"},{"sign":"c"}]}');
   assert.equal(o.concerns.length, 4);
   assert.equal(o.concerns[0].level, 'amber');
   assert.equal(o.concerns[1].level, 'red');
   assert.deepEqual(cleanOpinion('not json'), { concerns: [] });
+});
+
+test('AI opinion: sugar concerns dropped unless a sugar is 140 or more', () => {
+  const c = [{ sign: 'Rising BP', why: '' }, { sign: 'Borderline OGTT', why: '124 is close to 140' }];
+  assert.equal(dropNormalSugar(c, 'week 26: BP 124/80, 2-hour OGTT sugar 124 mg/dL').length, 1);
+  assert.equal(dropNormalSugar(c, 'शुगर दो घंटे बाद 152').length, 2);
+  assert.equal(dropNormalSugar(c, 'BP 150 by 100').length, 1);
 });

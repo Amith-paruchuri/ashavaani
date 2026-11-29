@@ -64,22 +64,20 @@ export default function App() {
   const openCare = (key) => { setCareKey(key); go('care'); };
   const [careHouse, careIdx] = (careKey || '').split(':');
   const house = HOUSES.find((h) => h.id === careHouse);
-  // One-tap demo: Sunita's whole visit plays by itself.
-  const demo = () => { open(PATIENTS[0].id); setAuto(true); };
   const tabbed = login && TABBED.includes(screen);
 
   return (
     <UiLang.Provider value={ui}>
     <MotionConfig reducedMotion="user">
       {!login && desktop ? (
-        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onDemo={(l) => { setLogin(l); demo(); }} />
+        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />
       ) : (
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
         {auto && (screen === 'visit' || screen === 'alert') && (
           <div className="demo-banner" role="status">▶ {ui === 'en' ? 'Demo playing by itself' : 'डेमो अपने आप चल रहा है'} <button onClick={() => setAuto(false)}>{ui === 'en' ? 'Stop' : 'रोकें'}</button></div>
         )}
         <div className="app-scroll" ref={mainRef}>
-        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onDemo={(l) => { setLogin(l); demo(); }} />}
+        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
         {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} />}
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
         {login && screen === 'portals' && <Portals visits={visits} care={care} />}

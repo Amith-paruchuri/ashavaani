@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AshaVaani demo · 2:00</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Kalam:wght@700&display=block" rel="stylesheet">
+<style>
+:root { --ink:#23317A; --ink2:#1B2240; --ground:#F4F5FA; --mari:#E39B14; --red:#C42B2B; --leaf:#2E7D4F; --pink:#D81B60; --blue:#0277BD; --purple:#6A1B9A; --muted:#5B6487; --rule:#D5DBEA; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); font-family: 'Mukta', sans-serif; color: var(--ink2); }
+.abs { position: absolute; left: 0; top: 0; will-change: transform, opacity; }
+#flood { position: absolute; inset: 0; background: var(--red); }
+#cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+
+/* placeholders */
+.ph { border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+.ph-broll { background: #1E2440; color: #fff; }
+.ph-broll .tag, .ph-anim .tag { font-size: 22px; font-weight: 800; letter-spacing: .12em; padding: 6px 18px; border-radius: 99px; background: var(--mari); color: #1E2440; }
+.ph-broll .what { font-size: 54px; font-weight: 800; line-height: 1.1; max-width: 1200px; }
+.ph-broll .note { font-size: 26px; opacity: .7; }
+.ph-anim { background: #fff; border: 4px dashed #C9D0E6; }
+.ph-anim .tag { position: absolute; top: 26px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+
+/* bubble with her words */
+#bubble { width: 760px; background: #fff; border-radius: 34px; padding: 30px 38px; box-shadow: 0 18px 50px rgba(27,34,64,.14); font-size: 44px; font-weight: 700; line-height: 1.45; color: var(--ink2); }
+#bubble span { transition: none; border-radius: 10px; padding: 0 4px; }
+#bubble:after { content: ''; position: absolute; left: -26px; top: 70px; border: 18px solid transparent; border-right: 28px solid #fff; }
+#warn { background: var(--red); color: #fff; font-size: 40px; font-weight: 800; padding: 14px 30px; border-radius: 99px; white-space: nowrap; }
+
+/* logo lockup */
+#lockup { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+#lockup .word { font-size: 104px; font-weight: 800; color: var(--ink); line-height: 1; letter-spacing: -.01em; }
+#lockup .hi { font-size: 40px; font-weight: 700; color: var(--mari); }
+
+/* phone */
+#phone { width: 440px; height: 920px; }
+.frame { position: absolute; inset: 0; border-radius: 76px; background: #12162A; box-shadow: 0 40px 90px rgba(27,34,64,.28), inset 0 0 0 3px #3A4160; }
+.btn-side { position: absolute; width: 7px; background: #2A3050; border-radius: 4px; }
+.screen { position: absolute; left: 16px; top: 16px; width: 408px; height: 888px; border-radius: 60px; overflow: hidden; background: #fff; }
+.island { position: absolute; left: 50%; top: 14px; width: 126px; height: 37px; margin-left: -63px; background: #000; border-radius: 20px; z-index: 50; }
+.status { position: absolute; left: 0; right: 0; top: 0; height: 60px; z-index: 49; display: flex; justify-content: space-between; align-items: center; padding: 6px 36px 0; font-size: 19px; font-weight: 800; }
+.status i { font-style: normal; letter-spacing: 2px; }
+.scr { position: absolute; inset: 0; background: #fff; }
+
+/* app atoms */
+.pad { position: absolute; left: 24px; right: 24px; }
+.kick { font-size: 17px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mari); }
+.h1 { font-size: 40px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+.sub { font-size: 21px; color: var(--muted); font-weight: 600; }
+.bigbtn { height: 74px; border-radius: 22px; background: var(--ink); color: #fff; font-size: 27px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.ghost { background: #fff; color: var(--ink); border: 3px solid var(--rule); }
+.field { height: 66px; border-radius: 18px; border: 3px solid var(--rule); font-size: 26px; font-weight: 700; display: flex; align-items: center; padding: 0 20px; color: var(--ink2); }
+.steps { display: flex; gap: 8px; }
+.steps b { flex: 1; height: 10px; border-radius: 6px; background: var(--rule); }
+.steps b.on { background: var(--ink); }
+.steps b.done { background: var(--leaf); }
+.card { background: #F4F6FC; border-radius: 22px; padding: 18px 20px; }
+.row { display: flex; justify-content: space-between; align-items: center; height: 58px; border-bottom: 2px solid var(--rule); font-size: 24px; font-weight: 700; }
+.row .v { font-family: 'Kalam', cursive; font-size: 28px; color: var(--ink); }
+.row .v.r { color: var(--red); }
+.say { position: absolute; background: var(--ink2); color: #fff; font-size: 30px; font-weight: 800; padding: 12px 24px; border-radius: 26px 26px 26px 6px; white-space: nowrap; }
+.mic { position: absolute; left: 50%; margin-left: -44px; width: 88px; height: 88px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+.mic svg { width: 40px; height: 40px; fill: #fff; }
+.tr { font-size: 29px; font-weight: 700; line-height: 1.5; color: var(--ink2); }
+.tr span.hit { background: #FCE2C0; color: #8A4B00; border-radius: 8px; }
+
+/* map */
+.mapbg { position: absolute; inset: 0; background: #ECEFE4; }
+.topbar { position: absolute; left: 16px; right: 16px; top: 62px; height: 70px; background: #fff; border-radius: 22px; box-shadow: 0 6px 18px rgba(27,34,64,.12); display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 24px; font-weight: 800; color: var(--ink); }
+.chips { position: absolute; left: 16px; right: 16px; top: 144px; display: flex; gap: 8px; }
+.chip { flex: 1; height: 44px; border-radius: 99px; background: #fff; border: 3px solid; font-size: 18px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.pin { position: absolute; width: 50px; height: 50px; margin: -50px 0 0 -25px; }
+.pin .tear { position: absolute; inset: 0; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 4px solid #fff; box-shadow: 0 5px 12px rgba(0,0,0,.25); }
+.pin svg { position: absolute; left: 13px; top: 11px; width: 24px; height: 24px; fill: #fff; }
+.pin .ring { position: absolute; inset: -9px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); border: 6px solid var(--red); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 34px 34px 0 0; box-shadow: 0 -8px 26px rgba(27,34,64,.14); padding: 16px 24px 34px; }
+.grip { width: 48px; height: 6px; border-radius: 3px; background: var(--rule); margin: 0 auto 14px; }
+
+/* alert */
+.alert { background: var(--red); color: #fff; }
+.alert .kick { color: #FFE2B8; }
+.alert .h1 { color: #fff; font-size: 46px; }
+.why { background: rgba(255,255,255,.16); border-radius: 22px; padding: 16px 20px; font-size: 23px; font-weight: 700; line-height: 1.35; }
+.ask { background: #fff; color: var(--ink2); border-radius: 26px; padding: 20px; }
+.ask .q { font-size: 32px; font-weight: 800; color: var(--ink); line-height: 1.15; margin: 4px 0 14px; }
+.yn { display: flex; gap: 12px; }
+.yn div { flex: 1; height: 64px; border-radius: 99px; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.wbtn { height: 64px; border-radius: 99px; background: #fff; color: var(--red); font-size: 25px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* callouts, slip, chips */
+.call { font-size: 76px; font-weight: 800; color: var(--ink); line-height: 1.04; letter-spacing: -.01em; white-space: nowrap; }
+.call.s { font-size: 40px; font-weight: 700; color: var(--muted); }
+.legend { display: flex; align-items: center; gap: 22px; font-size: 46px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+.legend i { width: 40px; height: 40px; border-radius: 50%; display: inline-block; }
+#slip { width: 600px; background: #fff; border-radius: 26px; padding: 34px 38px; box-shadow: 0 30px 70px rgba(27,34,64,.22); font-size: 24px; }
+#slip h3 { font-size: 36px; font-weight: 800; color: var(--ink); }
+#slip dl { display: grid; grid-template-columns: 170px 1fr; gap: 10px 14px; margin-top: 20px; }
+#slip dt { color: var(--muted); font-weight: 700; } #slip dd { font-weight: 700; }
+.pill { display: inline-block; background: var(--red); color: #fff; font-weight: 800; font-size: 20px; padding: 6px 16px; border-radius: 99px; }
+.portal { width: 520px; height: 96px; background: #fff; border-radius: 26px; box-shadow: 0 12px 30px rgba(27,34,64,.14); display: flex; align-items: center; gap: 18px; padding: 0 24px; font-size: 32px; font-weight: 800; color: var(--ink); white-space: nowrap; }
+.portal i { width: 54px; height: 54px; border-radius: 50%; flex: none; }
+.portal span { margin-left: auto; font-size: 22px; color: var(--leaf); }
+.toggle { display: flex; background: #fff; border-radius: 22px; padding: 6px; box-shadow: 0 10px 26px rgba(27,34,64,.12); font-size: 36px; font-weight: 800; }
+.toggle div { width: 200px; height: 74px; border-radius: 17px; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+.toggle .knob { position: absolute; top: 6px; left: 6px; width: 200px; height: 74px; border-radius: 17px; background: var(--ink); }
+
+#tap { width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: rgba(255,255,255,.55); border: 5px solid var(--ink); z-index: 60; }
+#subs { left: 50%; top: 958px; max-width: 1500px; transform: translateX(-50%); background: rgba(27,34,64,.88); color: #fff; font-size: 36px; font-weight: 700; line-height: 1.3; padding: 12px 30px; border-radius: 18px; text-align: center; }
+#stat { color: #fff; } #stat b { display: block; font-size: 150px; font-weight: 800; color: var(--mari); line-height: .95; } #stat span { font-size: 40px; font-weight: 700; }
+#card { position: absolute; inset: 0; background: var(--red); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; }
+#card b { font-size: 132px; font-weight: 800; line-height: 1; letter-spacing: -.01em; } #card span { font-size: 46px; font-weight: 700; margin-top: 18px; color: #FFE2B8; }
+#lower { background: #fff; border-left: 10px solid var(--mari); padding: 14px 28px; } #lower b { display: block; font-size: 40px; font-weight: 800; color: var(--ink); } #lower span { font-size: 26px; font-weight: 700; color: var(--muted); }
+#credit { font-size: 30px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+#endline { font-size: 52px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="flood" class="abs"></div>
+<div id="cam">
+  <!-- placeholder panel that morphs: B-roll 1 → animation → B-roll 2 → logo -->
+  <div id="panel" class="abs ph ph-broll">
+    <div class="tag" id="pTag">B-ROLL 1</div>
+    <div class="what" id="pWhat">ASHA worker with a pregnant woman at her door</div>
+    <div class="note" id="pNote">Footage recorded Monday · placeholder</div>
+  </div>
+  <div id="stat" class="abs"><b id="statN">0</b><span>ASHA workers across India</span></div>
+  <div id="lower" class="abs"><b>Dr Amith Paruchuri</b><span>MBBS, AIIMS New Delhi</span></div>
+  <div id="anim" class="abs ph ph-anim" style="width:620px;height:720px">
+    <div class="tag">ANIMATION · TEAM TO ANIMATE</div>
+    <svg viewBox="0 0 560 560" width="560" height="560" aria-hidden="true">
+      <!-- pregnant woman -->
+      <circle cx="190" cy="150" r="52" fill="#8D5A3B"/><path d="M138 150a52 52 0 0 1 104 0c0-50-104-50-104 0z" fill="#2B1C14"/>
+      <path d="M120 470 L150 240 Q190 205 230 240 L262 330 Q300 370 268 420 L262 470 Z" fill="#D81B60"/>
+      <ellipse cx="262" cy="365" rx="46" ry="58" fill="#E84A82"/>
+      <!-- ASHA -->
+      <circle cx="400" cy="170" r="46" fill="#7A4A2E"/><path d="M352 172a48 48 0 0 1 96 0c0-46-96-46-96 0z" fill="#22160F"/>
+      <path d="M340 470 L362 250 Q400 220 438 250 L460 470 Z" fill="#0277BD"/>
+      <rect x="430" y="300" width="26" height="46" rx="6" fill="#23317A"/>
+      <text x="190" y="530" text-anchor="middle" font-size="26" font-weight="800" fill="#5B6487" font-family="Mukta">Pregnant woman</text>
+      <text x="400" y="530" text-anchor="middle" font-size="26" font-weight="800" fill="#5B6487" font-family="Mukta">ASHA worker</text>
+    </svg>
+  </div>
+  <div id="bubble" class="abs"></div>
+  <div id="warn" class="abs">Warning sign of preeclampsia</div>
+
+  <div id="lockup" class="abs">
+    <svg id="mark" viewBox="0 0 64 64" width="190" height="190" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#23317A"/><path d="M14 18a6 6 0 016-6h24a6 6 0 016 6v18a6 6 0 01-6 6H30l-9 8v-8h-1a6 6 0 01-6-6V18z" fill="#fff"/><g stroke="#E39B14" stroke-width="3.4" stroke-linecap="round"><path d="M23 24v6M29 20v14M35 22v10M41 25v4"/></g><circle cx="49" cy="49" r="7" fill="#2E7D4F" stroke="#23317A" stroke-width="2"/><path d="M46 49l2.2 2.2L52.5 47" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="word">AshaVaani</div>
+    <div class="hi">आशावाणी</div>
+  </div>
+
+  <!-- callouts left of the phone -->
+  <div id="c1" class="abs call">Her whole village.</div>
+  <div id="lg1" class="abs legend"><i style="background:var(--pink)"></i>Pregnant woman</div>
+  <div id="lg2" class="abs legend"><i style="background:var(--blue)"></i>Child due for vaccines</div>
+  <div id="lg3" class="abs legend"><i style="background:var(--purple)"></i>BP or sugar follow-up</div>
+  <div id="c2" class="abs call">Tap. Start.<br>Ask consent.</div>
+  <div id="c3" class="abs call">She speaks.<br>It writes.</div>
+  <div id="c3s" class="abs call s">Hindi, Hinglish, every danger word.</div>
+  <div id="c4" class="abs call">Read back.<br>Confirmed.</div>
+  <div id="c5" class="abs call" style="color:#fff">Danger sign.</div>
+  <div id="c5s" class="abs call s" style="color:#FFE2B8">Fixed medical rules, not guesswork.</div>
+  <div id="c6" class="abs call">What to<br>ask next.</div>
+  <div id="c7" class="abs call">Back on<br>the map.</div>
+  <div id="pt1" class="abs portal"><i style="background:var(--pink)"></i>JANANI<span>format ready ✓</span></div>
+  <div id="pt2" class="abs portal"><i style="background:var(--blue)"></i>U-WIN<span>format ready ✓</span></div>
+  <div id="pt3" class="abs portal"><i style="background:var(--purple)"></i>NCD portal<span>format ready ✓</span></div>
+  <div id="tg" class="abs toggle"><div class="knob" id="knob"></div><div id="tgHi" style="position:relative">हिन्दी</div><div id="tgEn" style="position:relative">English</div></div>
+
+  <div id="slip" class="abs">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Referral note</h3><span class="pill">URGENT · TODAY</span></div>
+    <dl>
+      <dt>Patient</dt><dd>Sunita Devi, 24 y, Rampur</dd>
+      <dt>Pregnancy</dt><dd>34 weeks</dd>
+      <dt>BP / weight</dt><dd style="color:var(--red)">150/100 mmHg · 62 kg</dd>
+      <dt>Findings</dt><dd>Headache, swelling of feet, blurred vision, upper stomach pain</dd>
+      <dt>Alert</dt><dd>Possible preeclampsia</dd>
+      <dt>Action</dt><dd>Refer to FRU today, call 108</dd>
+      <dt>Referred by</dt><dd>ASHA Kamla Devi, PHC Chhainsa</dd>
+    </dl>
+  </div>
+
+  <div id="phone" class="abs">
+    <div class="btn-side" style="left:-6px;top:170px;height:46px"></div>
+    <div class="btn-side" style="left:-6px;top:246px;height:84px"></div>
+    <div class="btn-side" style="left:-6px;top:346px;height:84px"></div>
+    <div class="btn-side" style="right:-6px;top:280px;height:132px"></div>
+    <div class="frame"></div>
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="status" id="status"><span>9:41</span><i>▂▄▆ ●</i></div>
+
+      <div class="scr" id="s-splash" style="background:var(--ink)">
+        <div style="position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff;font-size:44px;font-weight:800">AshaVaani</div>
+      </div>
+
+      <div class="scr" id="s-login">
+        <div class="pad" style="top:110px"><div class="kick">ASHA sign in</div><div class="h1" style="margin-top:6px">Namaste,<br>Kamla Devi</div></div>
+        <div class="pad" style="top:300px"><div class="sub" style="margin-bottom:8px">Mobile number</div><div class="field">98•• ••• 210</div></div>
+        <div class="pad" style="top:430px"><div class="sub" style="margin-bottom:8px">PIN</div><div class="field" style="letter-spacing:14px">••••</div></div>
+        <div class="pad bigbtn" id="b-login" style="top:580px">Sign in</div>
+        <div class="pad" style="top:690px;text-align:center" ><span class="sub">or</span> <b style="font-size:22px;color:var(--ink)">Try the demo</b></div>
+      </div>
+
+      <div class="scr" id="s-map">
+        <div class="mapbg">
+          <svg viewBox="0 0 408 888" width="408" height="888" style="position:absolute;inset:0" aria-hidden="true">
+            <rect x="20" y="210" width="150" height="120" rx="10" fill="#DDE8CF"/><rect x="240" y="420" width="140" height="150" rx="10" fill="#DDE8CF"/>
+            <path d="M-10 610 L420 300" stroke="#fff" stroke-width="22"/><path d="M120 190 L150 900" stroke="#fff" stroke-width="16"/>
+            <path d="M-10 470 L420 470" stroke="#fff" stroke-width="12"/><path d="M290 190 L270 700" stroke="#fff" stroke-width="12"/>
+            <path d="M200 520 Q260 560 330 545" stroke="#fff" stroke-width="10" fill="none"/>
+          </svg>
+        </div>
+        <div id="pins"></div>
+        <div class="topbar"><svg viewBox="0 0 64 64" width="44" height="44"><rect width="64" height="64" rx="16" fill="#23317A"/><path d="M14 18a6 6 0 016-6h24a6 6 0 016 6v18a6 6 0 01-6 6H30l-9 8v-8h-1a6 6 0 01-6-6V18z" fill="#fff"/></svg><span id="tbText">Rampur · 10 houses</span><span style="margin-left:auto;background:#EEF1F8;border-radius:99px;padding:2px 12px;font-size:20px" id="tbCount">0/4</span></div>
+        <div class="chips"><div class="chip" style="border-color:var(--pink);color:var(--pink)" id="ch1">Pregnant 4</div><div class="chip" style="border-color:var(--blue);color:var(--blue)" id="ch2">Vaccines 4</div><div class="chip" style="border-color:var(--purple);color:var(--purple)" id="ch3">BP / sugar 3</div></div>
+        <div class="sheet" id="sheet">
+          <div class="grip"></div>
+          <div class="kick" id="shKick">Next visit · Ramesh's house</div>
+          <div class="h1" style="font-size:38px;margin:4px 0 2px" id="shName">Sunita Devi</div>
+          <div class="sub" id="shSub">34 weeks pregnant · last BP 138/88</div>
+          <div class="bigbtn" id="b-start" style="margin-top:16px">Start visit</div>
+        </div>
+      </div>
+
+      <div class="scr" id="s-consent">
+        <div class="pad" style="top:84px"><div class="h1" style="font-size:34px">Sunita Devi</div><div class="sub">34 weeks · last BP 138/88</div></div>
+        <div class="pad steps" style="top:180px"><b class="on"></b><b></b><b></b></div>
+        <div class="pad" style="top:206px;font-size:19px;font-weight:800;color:var(--ink)">1 · Consent</div>
+        <div class="pad h1" style="top:270px;font-size:40px">Does the family agree to recording?</div>
+        <div class="pad" style="top:500px;display:flex;gap:12px"><div class="bigbtn" id="b-yes" style="flex:1.4">Yes, agreed</div><div class="bigbtn ghost" style="flex:1">No</div></div>
+        <div class="say" id="say1" style="left:120px;top:660px">“हाँ, ठीक है”</div>
+        <div class="mic" style="top:760px"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 003-3V5a3 3 0 00-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.9V21h2v-3.1A7 7 0 0019 11h-2z"/></svg></div>
+      </div>
+
+      <div class="scr" id="s-speak">
+        <div class="pad" style="top:84px"><div class="h1" style="font-size:34px">Sunita Devi</div></div>
+        <div class="pad steps" style="top:140px"><b class="done"></b><b class="on"></b><b></b></div>
+        <div class="pad" style="top:164px;font-size:19px;font-weight:800;color:var(--ink)">2 · Speak</div>
+        <div class="pad card" style="top:206px;min-height:250px"><div class="kick" style="color:var(--red)" id="liveTag">● Listening</div><div class="tr" id="tr"></div></div>
+        <div class="pad" style="top:478px"><div style="font-size:19px;font-weight:800;color:var(--ink);border-bottom:3px solid var(--ink);padding-bottom:6px">Visit register</div><div id="reg"></div></div>
+      </div>
+
+      <div class="scr" id="s-check">
+        <div class="pad" style="top:84px"><div class="h1" style="font-size:34px">Sunita Devi</div></div>
+        <div class="pad steps" style="top:140px"><b class="done"></b><b class="done"></b><b class="on"></b></div>
+        <div class="pad" style="top:164px;font-size:19px;font-weight:800;color:var(--ink)">3 · Check</div>
+        <div class="pad h1" style="top:220px;font-size:36px;line-height:1.2">BP 150/100,<br>weight 62 kg,<br>headache, swelling, blurred vision.<br><span style="color:var(--mari)">Is this correct?</span></div>
+        <div class="say" id="say2" style="left:90px;top:640px">“हाँ, सही है”</div>
+        <div id="tick" style="position:absolute;left:300px;top:628px;width:72px;height:72px;border-radius:50%;background:var(--leaf);color:#fff;font-size:44px;font-weight:800;display:grid;place-items:center">✓</div>
+        <div class="pad bigbtn" id="b-correct" style="top:760px">Yes, correct</div>
+      </div>
+
+      <div class="scr alert" id="s-alert">
+        <div class="pad" style="top:90px"><div class="kick">Danger sign</div><div class="h1" style="margin-top:6px">Possible<br>preeclampsia</div><div style="font-size:22px;font-weight:700;opacity:.85;margin-top:6px">Sunita Devi · 34 weeks</div></div>
+        <div class="pad why" style="top:310px"><div style="font-size:16px;letter-spacing:.1em;opacity:.8">WHY</div>● BP 150/100 with headache, blurred vision<span id="why2">, upper stomach pain</span><br>● Swelling of feet</div>
+        <div class="pad ask" id="ask" style="top:500px"><div class="kick" style="color:var(--mari)">Ask her</div><div class="q">Upper stomach pain?</div><div class="yn"><div id="b-y" style="background:var(--leaf);color:#fff">Yes</div><div style="border:3px solid var(--rule);color:var(--ink)">No</div></div></div>
+        <div class="pad" id="act" style="top:500px;font-size:30px;font-weight:800;line-height:1.2">Refer to FRU today<br>and call 108.</div>
+        <div class="pad" style="top:690px;display:grid;gap:12px"><div class="wbtn">Call 108</div><div class="wbtn" id="b-slip" style="background:transparent;color:#fff;border:3px solid #fff">Make referral slip</div></div>
+      </div>
+
+      <div id="tap" class="abs"></div>
+    </div>
+  </div>
+
+  <div id="credit" class="abs">Dr Amith Paruchuri, MBBS, AIIMS New Delhi</div>
+  <div id="endline" class="abs">A doctor's judgement, at every doorstep.</div>
+</div>
+<div id="card"><b>Warning sign of<br>preeclampsia.</b><span>A leading cause of maternal death in India</span></div>
+<div id="subs" class="abs"></div>
+
+<script src="motion.js"></script>
+<script>
+const { clamp, lerp, ease, spring, popIn, press, shake } = OM;
+const $ = id => document.getElementById(id);
+const u = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const eo = ease.expoOut, io = ease.cubicInOut;
+const DUR = 120, FPS = 30;
+window.__meta = { dur: DUR, fps: FPS, w: 1920, h: 1080 };
+
+// Every element is placed by its centre: place(el, cx, cy, scale, opacity, rot).
+function place(el, x, y, s = 1, op = 1, r = 0) {
+  el.style.opacity = op;
+  el.style.visibility = op <= 0.001 ? 'hidden' : 'visible';
+  el.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${s}) rotate(${r}deg)`;
+}
+const fadeIO = (t, a, b, f = 0.35) => Math.min(u(t, a, a + f), 1 - u(t, b - f, b));
+
+// ---------- voiceover lines (placeholder captions until the real VO arrives) ----------
+const VO = [
+  [0.4, 9.6, "This is an ASHA worker. There are ten lakh of them, and for most Indian families she is the first health worker they ever see."],
+  [10.2, 21.6, "A woman eight months pregnant tells her: “Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai.” To a busy ASHA it sounds like tiredness. To a doctor, it is a warning sign of preeclampsia."],
+  [22.2, 29.6, "I'm Dr Amith Paruchuri, from AIIMS New Delhi. I built AshaVaani, so every ASHA carries a doctor's judgement in her own voice."],
+  [30.4, 41.6, "She signs in, and her whole village is on the map. Pink is a pregnant woman. Blue, a child due for vaccines. Purple, a BP or sugar follow-up."],
+  [42.2, 49.6, "She taps Sunita's house, starts the visit, and asks the family for consent, by voice."],
+  [50.4, 64.6, "Sunita speaks in her own words. The ASHA adds what she measured. AshaVaani writes the register while they talk: blood pressure, weight, and every danger sign."],
+  [65.4, 72.8, "It reads everything back. One “haan”, or a spoken correction, and it's confirmed."],
+  [73.6, 87.6, "Then fixed medical rules, not guesswork, check for danger. Red. Possible preeclampsia. Refer today. And it always shows why."],
+  [88.4, 97.6, "It tells her what to ask next. Upper stomach pain? Yes. The alert updates."],
+  [98.4, 107.6, "One tap makes a referral slip for the hospital, or calls 108."],
+  [108.4, 115.8, "Every visit goes back on the map, ready in the format of national portals like JANANI, U-WIN and the NCD portal. In Hindi, or in English."],
+  [116.4, 119.6, "AshaVaani. A doctor's judgement, at every doorstep."],
+];
+// Chunk each line into short captions, timed by word count.
+const SUBS = [];
+for (const [a, b, text] of VO) {
+  const parts = text.match(/[^.,:?]+[.,:?”]*\s*/g).map(s => s.trim()).filter(Boolean);
+  const chunks = []; let cur = '';
+  for (const p of parts) { if ((cur + ' ' + p).split(' ').length > 11 && cur) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; }
+  if (cur) chunks.push(cur);
+  const words = chunks.map(c => c.split(' ').length), total = words.reduce((x, y) => x + y, 0);
+  let t0 = a;
+  chunks.forEach((c, i) => { const d = (b - a) * words[i] / total; SUBS.push([t0, t0 + d, c]); t0 += d; });
+}
+
+// ---------- her words (bubble) ----------
+const HER = [['Do din se ', 0], ['sar mein bahut dard', 13.4], [' hai, ', 0], ['pair sooj gaye', 14.6], [' hain, ', 0], ['aankhon ke aage dhundhla', 15.8], [' dikhta hai.', 0]];
+$('bubble').innerHTML = HER.map(([w], i) => `<span id="hw${i}">${w}</span>`).join('');
+
+// ---------- transcript and register on the Speak screen ----------
+const TR = [
+  ['दो दिन से', 0], ['सिर में बहुत दर्द', 1], ['है,', 0], ['पैर', 0], ['सूज', 1], ['गए हैं,', 0], ['आँखों के आगे', 0], ['धुंधला', 1], ['दिखता है।', 0],
+  ['बीपी 150 बाय 100,', 1], ['दोनों पैरों में', 0], ['सूजन,', 1], ['वज़न 62 किलो', 0],
+];
+const TR_T = [51.0, 51.7, 52.6, 53.0, 53.4, 53.9, 54.6, 55.4, 56.1, 58.8, 60.0, 60.8, 61.8];
+$('tr').innerHTML = TR.map(([w], i) => `<span id="tw${i}">${w}</span>`).join(' ');
+const REG = [['Headache', 'Yes', 1, 52.3], ['Swelling (feet)', 'Yes', 1, 54.3], ['Blurred vision', 'Yes', 1, 56.0], ['BP', '150/100', 1, 59.5], ['Weight', '62 kg', 0, 62.5]];
+$('reg').innerHTML = REG.map(([l, v, r], i) => `<div class="row" id="rg${i}"><span>${l}</span><span class="v ${r ? 'r' : ''}">${v}</span></div>`).join('');
+
+// ---------- map pins (screen coords) ----------
+const HOUSE = '<svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>';
+const PINS = [[92, 300, 'pink', 1], [228, 266, 'blue'], [330, 330, 'purple'], [190, 390, 'pink'], [64, 440, 'purple'], [300, 430, 'pink'], [140, 520, 'blue'], [350, 520, 'blue'], [240, 560, 'pink'], [60, 580, 'blue']];
+const COL = { pink: '#D81B60', blue: '#0277BD', purple: '#6A1B9A' };
+$('pins').innerHTML = PINS.map(([x, y, c, sun], i) => `<div class="pin" id="pin${i}" style="left:${x}px;top:${y}px"><div class="tear" style="background:${COL[c]}"></div>${sun ? '<div class="ring" id="ring"></div>' : ''}${HOUSE}</div>`).join('');
+
+// ---------- screens inside the phone: [id, enter time, mode] ----------
+const SCREENS = [['s-splash', 29.4, 'fade'], ['s-login', 31.6, 'push'], ['s-map', 34.4, 'push'], ['s-consent', 45.4, 'push'], ['s-speak', 49.8, 'push'], ['s-check', 64.9, 'push'], ['s-alert', 73.3, 'iris'], ['s-map', 108.2, 'back']];
+// taps: [time, screen x, screen y]
+const TAPS = [[33.7, 204, 617], [43.0, 92, 276], [44.7, 204, 790], [48.4, 130, 537], [72.6, 204, 797], [92.4, 110, 640], [98.2, 204, 760]];
+
+const scrEls = {}; for (const [id] of SCREENS) scrEls[id] = $(id);
+
+function screens(t) {
+  for (const id in scrEls) { scrEls[id].style.visibility = 'hidden'; }
+  for (let i = 0; i < SCREENS.length; i++) {
+    const [id, t0, mode] = SCREENS[i], next = SCREENS[i + 1];
+    if (t < t0 || (next && t > next[1] + 0.6)) continue;
+    const el = scrEls[id], p = eo(u(t, t0, t0 + 0.6));
+    let x = 0, op = 1, clip = 'none', z = i;
+    if (mode === 'push') x = 408 * (1 - p);
+    if (mode === 'back') x = -408 * (1 - p);
+    if (mode === 'fade') op = p;
+    if (mode === 'iris') clip = `circle(${lerp(0, 1000, ease.quartOut(u(t, t0, t0 + 0.9)))}px at 204px 797px)`;
+    if (next && t > next[1]) {
+      const q = eo(u(t, next[1], next[1] + 0.6));
+      if (next[2] === 'push') x = -130 * q;
+      if (next[2] === 'back') x = 408 * q, z = 99;
+    }
+    el.style.visibility = 'visible'; el.style.opacity = op; el.style.zIndex = z;
+    el.style.transform = `translateX(${x}px)`; el.style.clipPath = clip;
+  }
+  // status bar text turns white on dark screens
+  const dark = (t >= 29.4 && t < 31.9) || (t >= 73.6 && t < 108.4);
+  $('status').style.color = dark ? '#fff' : 'var(--ink2)';
+}
+
+function phoneUI(t) {
+  // tap dot
+  let tap = null; for (const k of TAPS) if (t >= k[0] - 0.35 && t < k[0] + 0.45) tap = k;
+  const tp = $('tap');
+  if (tap) { const pr = press(t, tap[0]); const a = u(t, tap[0] - 0.35, tap[0] - 0.1) * (1 - u(t, tap[0] + 0.2, tap[0] + 0.45)); place(tp, tap[1], tap[2], (t < tap[0] ? 1.15 : 0.82) * pr.s, a); } else place(tp, 0, 0, 1, 0);
+  const btn = (id, tc) => { const pr = press(t, tc, { depth: -0.06 }); $(id).style.transform = `scale(${t > tc - 0.05 ? pr.s : 1})`; };
+  btn('b-login', 33.7); btn('b-start', 44.7); btn('b-yes', 48.4); btn('b-correct', 72.6); btn('b-y', 92.4); btn('b-slip', 98.2);
+
+  // map: pins pop in, Sunita's pin pulses when tapped, red ring after the visit
+  PINS.forEach((p, i) => {
+    const k = popIn(t, 35.0 + i * 0.09, { zeta: 0.45, omega: 16 });
+    const sel = i === 0 && t > 43 && t < 46 ? 1 + 0.25 * eo(u(t, 43, 43.3)) : 1;
+    const el = $('pin' + i); el.style.opacity = k.op; el.style.transform = `translateY(${k.dy}px) scale(${k.s * sel})`;
+  });
+  const rg = popIn(t, 109.2, { zeta: 0.4, omega: 14 }); $('ring').style.opacity = t > 108 ? rg.op : 0; $('ring').style.transform = `rotate(-45deg) scale(${t > 108 ? 0.6 + 0.4 * rg.k : 0})`;
+  const after = t > 108;
+  const hindi = t > 113.9 && t < 115.4;
+  $('tbText').textContent = hindi ? 'Rampur · 10 घर' : 'Rampur · 10 houses';
+  $('tbCount').textContent = after ? '1/4' : '0/4';
+  $('shKick').textContent = hindi ? 'अगली विज़िट · सुरेश का घर' : after ? "Next visit · Suresh's house" : "Next visit · Ramesh's house";
+  $('shName').textContent = after ? 'Meena Kumari' : 'Sunita Devi';
+  $('shSub').textContent = hindi ? '36 हफ़्ते · पिछला BP 132/84' : after ? '36 weeks pregnant · last BP 132/84' : '34 weeks pregnant · last BP 138/88';
+  $('b-start').textContent = hindi ? 'विज़िट शुरू करें' : 'Start visit';
+  $('ch1').textContent = hindi ? 'गर्भवती 4' : 'Pregnant 4'; $('ch2').textContent = hindi ? 'टीकाकरण 4' : 'Vaccines 4'; $('ch3').textContent = hindi ? 'BP / शुगर 3' : 'BP / sugar 3';
+  const sh = eo(u(t, 36.2, 36.9)); $('sheet').style.transform = `translateY(${(t < 108 ? 1 - sh : 0) * 320}px)`;
+
+  // consent: she says "haan"
+  const s1 = popIn(t, 47.3); place($('say1'), 0, 0, 1, 0); $('say1').style.cssText += `;opacity:${s1.op};transform:translateY(${s1.dy}px) scale(${s1.s})`;
+
+  // speak: words appear and light up, register rows drop in
+  TR.forEach(([, hit], i) => {
+    const el = $('tw' + i), on = t >= TR_T[i];
+    el.style.opacity = on ? clamp((t - TR_T[i]) * 6, 0, 1) : 0;
+    el.className = hit && t >= TR_T[i] + 0.35 ? 'hit' : '';
+  });
+  $('liveTag').style.opacity = t < 63.4 ? 0.55 + 0.45 * Math.round((Math.sin(t * 5) + 1) / 2) : 0;
+  REG.forEach((r, i) => { const k = popIn(t, r[3], { zeta: 0.5, omega: 18, rise: -24 }); const el = $('rg' + i); el.style.opacity = k.op; el.style.transform = `translateY(${k.dy}px)`; });
+
+  // check: "haan, sahi hai" then a tick
+  const s2 = popIn(t, 68.8); $('say2').style.opacity = s2.op; $('say2').style.transform = `translateY(${s2.dy}px) scale(${s2.s})`;
+  const tk = popIn(t, 70.1, { zeta: 0.4, omega: 16 }); $('tick').style.opacity = tk.op; $('tick').style.transform = `scale(${tk.k})`;
+
+  // alert: the follow-up card, the answer, the reason line growing, then the action
+  const ak = eo(u(t, 88.0, 88.6)), akOut = eo(u(t, 93.4, 94.0));
+  $('ask').style.opacity = ak * (1 - akOut); $('ask').style.transform = `translateY(${(1 - ak) * 120 + akOut * -30}px)`;
+  $('why2').style.opacity = u(t, 92.8, 93.2); $('why2').style.background = t > 92.8 && t < 95 ? 'rgba(255,226,184,.35)' : 'none';
+  const ac = eo(u(t, 94.2, 94.8)); $('act').style.opacity = ac; $('act').style.transform = `translateY(${(1 - ac) * 30}px)`;
+}
+
+// ---------- camera ----------
+const PX = 1200, PY = 540; // phone centre in the world during the app section
+const KEYS = [
+  { t: 0, x: 960, y: 540, zoom: 1 }, { t: 30, x: 960, y: 540, zoom: 1 },
+  { t: 49.6, x: 960, y: 540, zoom: 1 }, { t: 51.0, x: 950, y: 600, zoom: 1.17 }, { t: 63.8, x: 955, y: 610, zoom: 1.19 },
+  { t: 65.0, x: 960, y: 540, zoom: 1 }, { t: 88.0, x: 960, y: 540, zoom: 1 }, { t: 89.0, x: 950, y: 590, zoom: 1.16 }, { t: 96.5, x: 955, y: 595, zoom: 1.17 },
+  { t: 97.8, x: 960, y: 540, zoom: 1 },
+];
+
+function seekSync(t) {
+  // camera, with a small operator's float and a shake when the alert lands
+  const c = OM.camera(t, KEYS, { curve: ease.cubicInOut });
+  const sk = shake(t, 73.5, { amp: 9, decay: 6 });
+  const fl = { x: Math.sin(t * 0.7) * 3, y: Math.sin(t * 0.53 + 1) * 3 };
+  $('cam').style.transform = `translate(${960 + sk.x + fl.x}px,${540 + sk.y + fl.y}px) scale(${c.zoom}) translate(${-c.x}px,${-c.y}px)`;
+
+  // red flood: grows out of the phone's button, holds, then pulls back into the phone
+  const fIn = ease.quartOut(u(t, 73.3, 74.3)), fOut = ease.cubicInOut(u(t, 79.2, 80.4));
+  const R = 2300 * fIn * (1 - fOut);
+  $('flood').style.clipPath = `circle(${R}px at ${PX}px ${PY + 330}px)`;
+  $('flood').style.visibility = R > 1 ? 'visible' : 'hidden';
+
+  // placeholder panel: B-roll 1 (full) → animation panel (left) → B-roll 2 (full) → shrinks into the logo
+  const pn = $('panel');
+  const full = { x: 960, y: 520, w: 1700, h: 900 }, side = { x: 620, y: 500, w: 640, h: 740 }, dot = { x: 960, y: 420, w: 190, h: 190 };
+  let r = full, op = 1;
+  if (t >= 9.8 && t < 21.8) { const k = eo(u(t, 9.8, 10.6)); r = { x: lerp(full.x, side.x, k), y: lerp(full.y, side.y, k), w: lerp(full.w, side.w, k), h: lerp(full.h, side.h, k) }; }
+  if (t >= 21.8) { const k = eo(u(t, 21.8, 22.6)); r = { x: lerp(side.x, full.x, k), y: lerp(side.y, full.y, k), w: lerp(side.w, full.w, k), h: lerp(side.h, full.h, k) }; }
+  if (t >= 26.6) { const k = ease.expoInOut(u(t, 26.6, 27.6)); r = { x: lerp(full.x, dot.x, k), y: lerp(full.y, dot.y, k), w: lerp(full.w, dot.w, k), h: lerp(full.h, dot.h, k) }; op = 1 - u(t, 27.4, 27.7); }
+  pn.style.width = r.w + 'px'; pn.style.height = r.h + 'px'; pn.style.borderRadius = Math.min(36, r.w / 4) + 'px';
+  place(pn, r.x, r.y, 1, op);
+  const inAnim = t >= 9.8 && t < 21.8, b2 = t >= 21.8;
+  $('pTag').textContent = b2 ? 'B-ROLL 2' : 'B-ROLL 1';
+  $('pWhat').textContent = b2 ? 'Dr Amith with an ASHA worker' : 'ASHA worker with a pregnant woman at her door';
+  for (const id of ['pTag', 'pWhat', 'pNote']) $(id).style.opacity = inAnim ? 0 : 1 - u(t, 26.4, 26.7);
+  const an = Math.min(eo(u(t, 10.3, 10.9)), 1 - u(t, 21.6, 21.9));
+  place($('anim'), side.x, side.y, 1, an);
+
+  // her words in a bubble, three phrases turn red, then the warning
+  const bb = popIn(t, 11.0); place($('bubble'), 1330, 430 + bb.dy, bb.s, Math.min(bb.op, 1 - u(t, 21.4, 21.8)));
+  HER.forEach(([, th], i) => { const el = $('hw' + i), on = th && t > th; el.style.background = on ? '#FDDCDC' : 'transparent'; el.style.color = on ? 'var(--red)' : 'inherit'; });
+  place($('warn'), 0, 0, 1, 0);
+  // hook number: 10 lakh ASHA workers, counted up over B-roll 1
+  const sn = ease.cubicOut(u(t, 2.6, 4.6)); $('statN').textContent = `${Math.round(10 * sn)} lakh`;
+  const st = $('stat'); st.style.opacity = Math.min(u(t, 2.4, 2.8), 1 - u(t, 9.2, 9.6)); st.style.visibility = st.style.opacity > 0 ? 'visible' : 'hidden'; st.style.transform = `translate(170px,${640 + (1 - eo(u(t, 2.4, 3.2))) * 30}px)`;
+  // full red card grows out of her highlighted words, holds, then pulls back
+  const cIn = ease.quartOut(u(t, 17.9, 18.7)), cOut = ease.cubicInOut(u(t, 20.6, 21.4)), cR = 2300 * cIn * (1 - cOut);
+  $('card').style.clipPath = `circle(${cR}px at 1330px 430px)`; $('card').style.visibility = cR > 1 ? 'visible' : 'hidden';
+  // name caption over B-roll 2
+  const lw = $('lower'), lo = Math.min(eo(u(t, 23.0, 23.6)), 1 - u(t, 26.0, 26.4)); lw.style.opacity = lo; lw.style.visibility = lo > 0 ? 'visible' : 'hidden'; lw.style.transform = `translate(${170 - (1 - eo(u(t, 23.0, 23.6))) * 60}px,700px)`;
+
+  // logo lockup: lands out of the B-roll, then flies into the phone as the splash
+  const lk = $('lockup');
+  const lIn = popIn(t, 27.4, { zeta: 0.55, omega: 14 });
+  const toPhone = ease.expoInOut(u(t, 28.6, 29.6));
+  const endIn = popIn(t, 116.6, { zeta: 0.6, omega: 12 });
+  if (t < 30) place(lk, lerp(960, PX, toPhone), lerp(520, PY - 70, toPhone), lerp(lIn.s, 0.42, toPhone), lIn.op * (1 - u(t, 29.4, 29.7)));
+  else place(lk, 960, 450 + endIn.dy, endIn.s, t > 116.4 ? endIn.op : 0);
+  place($('endline'), 960, 720, 1, u(t, 117.3, 117.9));
+  place($('credit'), 960, 800, 1, u(t, 117.8, 118.4));
+
+  // the phone: grows around the logo, sits right of centre, steps back to the middle at the end
+  const ph = $('phone');
+  const pIn = spring(t - 28.9, 0.7, 11), pOut = ease.expoInOut(u(t, 115.8, 116.8));
+  place(ph, lerp(PX, 960, pOut), PY + (1 - clamp(pIn, 0, 1.2)) * 60, (0.8 + 0.2 * pIn) * (1 - 0.5 * pOut), clamp(pIn * 1.6, 0, 1) * (1 - u(t, 116.3, 116.8)));
+  screens(t); phoneUI(t);
+
+  // callouts on the left
+  const L = 520;
+  const call = (id, a, b, y) => { const k = popIn(t, a, { rise: 40 }); place($(id), L, y + k.dy, 1, Math.min(k.op, 1 - u(t, b - 0.3, b))); $(id).style.transformOrigin = 'center'; };
+  const callL = (id, a, b, y) => { const k = popIn(t, a, { rise: 30 }); const el = $(id); el.style.opacity = Math.min(k.op, 1 - u(t, b - 0.3, b)); el.style.visibility = el.style.opacity > 0 ? 'visible' : 'hidden'; el.style.transform = `translate(${180}px,${y + k.dy}px)`; };
+  callL('c1', 35.0, 42.0, 300); callL('lg1', 37.4, 42.0, 470); callL('lg2', 38.6, 42.0, 560); callL('lg3', 40.0, 42.0, 650);
+  callL('c2', 42.4, 49.6, 380);
+  callL('c3', 51.2, 64.6, 330); callL('c3s', 53.2, 64.6, 560);
+  callL('c4', 66.0, 72.8, 400);
+  callL('c5', 74.0, 79.6, 380); callL('c5s', 75.0, 79.6, 500);
+  callL('c6', 89.4, 97.4, 400);
+  callL('c7', 108.8, 111.0, 280);
+  ['pt1', 'pt2', 'pt3'].forEach((id, i) => {
+    const a = 110.4 + i * 0.45, k = eo(u(t, a, a + 0.7)), out = u(t, 113.4, 113.7);
+    place($(id), lerp(PX, 520, k), lerp(PY, 380 + i * 120, k), lerp(0.4, 1, k), Math.min(k * 2, 1) * (1 - out));
+  });
+  const tg = popIn(t, 113.6); place($('tg'), 520, 520 + tg.dy, tg.s, Math.min(tg.op, 1 - u(t, 115.6, 115.9)));
+  const kn = t < 113.9 ? 1 : t < 115.4 ? 1 - eo(u(t, 113.9, 114.3)) : eo(u(t, 115.4, 115.7));
+  $('knob').style.transform = `translateX(${kn * 200}px)`;
+  $('tgHi').style.color = kn < 0.5 ? '#fff' : 'var(--muted)'; $('tgEn').style.color = kn >= 0.5 ? '#fff' : 'var(--muted)';
+
+  // referral slip slides out from behind the phone
+  const sIn = eo(u(t, 98.6, 99.5)), sOut = ease.expoIn(u(t, 107.2, 107.9));
+  place($('slip'), lerp(PX - 40, 600, sIn * (1 - sOut)), 540, lerp(0.7, 1, sIn * (1 - sOut)), Math.min(sIn * 3, 1) * (1 - u(t, 107.7, 107.95)), -2.5 * sIn);
+
+  // captions
+  const s = SUBS.find(([a, b]) => t >= a && t < b);
+  const sb = $('subs'); sb.textContent = s ? s[2] : ''; sb.style.visibility = s ? 'visible' : 'hidden';
+}
+
+window.__seek = async t => { seekSync(t); return true; };
+window.__ready = document.fonts.ready
+  .then(() => Promise.all(['800 40px Mukta', '700 40px Mukta', '700 30px Kalam'].map(f => document.fonts.load(f, 'अआ Aa'))))
+  .then(() => { seekSync(0); return true; });
+const q = new URLSearchParams(location.search);
+if (q.has('t')) __ready.then(() => seekSync(parseFloat(q.get('t'))));
+if (q.has('play')) __ready.then(() => { const t0 = performance.now() - (parseFloat(q.get('from') || 0) * 1000); (function loop() { seekSync(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })(); });
+</script>
+</body>
+</html>

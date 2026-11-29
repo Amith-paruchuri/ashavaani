@@ -2,3 +2,7 @@ node_modules/
 dist/
 .env
 .DS_Store
+video/*.mp4
+video/stills*.png
+video/*.render.json
+video/_frames/

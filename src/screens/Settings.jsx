@@ -14,7 +14,7 @@ export function UiPicker({ ui, onUi }) {
   );
 }
 
-export default function Settings({ ui, onUi, langs, onLangs, aiKeySet, onLogout }) {
+export default function Settings({ ui, onUi, langs, onLangs, aiKeySet, sttKeySet, onLogout }) {
   const t = useT();
   return (
     <section className="screen settings">
@@ -27,7 +27,9 @@ export default function Settings({ ui, onUi, langs, onLangs, aiKeySet, onLogout 
 
       <h2 className="list-title">{t('आप कौन सी भाषाएँ सुनती हैं?', 'Languages you hear on your round')}</h2>
       <LangPicker langs={langs} onChange={onLangs} />
-      <p className="muted small">{t('हिन्दी और Hinglish अभी पूरी तरह चलती हैं। बाकी जल्द।', 'Hindi and Hinglish work end to end now. Danger-word lists for the others are being built.')}</p>
+      <p className="muted small">{sttKeySet
+        ? t('Sarvam आवाज़ चालू: 22 भारतीय भाषाएँ समझी जाती हैं।', 'Sarvam speech is on: all 22 Indian languages are understood, and other languages are translated so the danger rules can read them.')
+        : t('हिन्दी और Hinglish अभी पूरी तरह चलती हैं। SARVAM_API_KEY से 22 भाषाएँ।', 'Hindi and Hinglish work with the free browser voice. Add SARVAM_API_KEY on the server for all 22 Indian languages.')}</p>
 
       <p className="ai-badge">{aiKeySet ? t('AI सहायक चालू', 'AI assist on') : t('AI key नहीं: अंदर के हिन्दी नियम चल रहे हैं', 'AI key not set: built-in Hindi rules in use (no key needed)')}</p>
 

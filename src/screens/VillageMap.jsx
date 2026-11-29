@@ -41,7 +41,9 @@ export default function VillageMap({ visits, onOpen, top, sheet }) {
       if (h.care.length && !care.length) continue;
       const anc = h.care.find((c) => c.type === 'anc');
       const lvl = anc && visits[anc.patient]?.level;
-      const main = care[0] ? CARE[care[0].type].color : '#8a93b5';
+      // One colour per kind of care; a house needing two or three kinds gets a split pin.
+      const cols = [...new Set(care.map((c) => CARE[c.type].color))];
+      const main = !cols.length ? '#8a93b5' : cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / cols.length}% ${((i + 1) * 100) / cols.length}%`).join(', ')})`;
       const dots = care.map((c) => `<i style="background:${CARE[c.type].color}"></i>`).join('');
       const icon = L.divIcon({
         className: 'pin-host', iconSize: [40, 48], iconAnchor: [20, 46],

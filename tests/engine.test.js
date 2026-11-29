@@ -62,3 +62,8 @@ test('answering no to a follow-up moves to the next question', () => {
   for (let i = 0; i < 4; i++) r = answerFollowup(r, evaluate(r).followups[0].key, false);
   assert.equal(evaluate(r).followups.length, 0);
 });
+
+test('English text (Sarvam translation of any Indian language) still triggers the danger rules', () => {
+  const r = buildRecord({ womanText: 'My head is hurting for two days, my feet are swollen and my vision is blurry', ashaText: 'BP 150 by 100' });
+  assert.equal(evaluate(r).level, 'red');
+});

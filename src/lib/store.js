@@ -58,7 +58,7 @@ export const HOUSES = [
   { id: 'h2', family: 'Suresh ka ghar', pos: [28.3112, 77.3981], care: [{ type: 'anc', patient: 'meena' }, { type: 'imm', who: 'Arjun, 9 months', due: 'Measles-Rubella 1 (MR-1)' }] },
   { id: 'h3', family: 'Ajay ka ghar', pos: [28.3093, 77.3939], care: [{ type: 'anc', patient: 'pooja' }] },
   { id: 'h4', family: 'Vikram ka ghar', pos: [28.3087, 77.3990], care: [{ type: 'anc', patient: 'rekha' }, { type: 'ncd', who: 'Ram Pyari, 58', due: 'BP check, on amlodipine' }] },
-  { id: 'h5', family: 'Mahesh ka ghar', pos: [28.3130, 77.3972], care: [{ type: 'imm', who: 'Baby of Kavita, 6 weeks', due: 'Penta-1, OPV-1, Rota-1' }] },
+  { id: 'h5', family: 'Mahesh ka ghar', pos: [28.3130, 77.3972], care: [{ type: 'imm', who: 'Baby of Kavita, 6 weeks', due: 'Penta-1, OPV-1, Rota-1' }, { type: 'ncd', who: 'Kamla Bai, 61', due: 'Sugar check, diabetes' }] },
   { id: 'h6', family: 'Dinesh ka ghar', pos: [28.3101, 77.3925], care: [{ type: 'ncd', who: 'Om Prakash, 64', due: 'Sugar check, diabetes' }] },
   { id: 'h7', family: 'Sanjay ka ghar', pos: [28.3077, 77.3958], care: [{ type: 'imm', who: 'Priya, 16 months', due: 'DPT booster 1, MR-2' }] },
   { id: 'h8', family: 'Rajesh ka ghar', pos: [28.3118, 77.4003], care: [{ type: 'ncd', who: 'Shanti Devi, 52', due: 'BP 150/94 last month, recheck' }] },

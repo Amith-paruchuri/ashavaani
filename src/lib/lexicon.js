@@ -5,7 +5,7 @@
 export const SYMPTOMS = [
   {
     key: 'headache', en: 'Headache', hi: 'सिर दर्द',
-    re: /(sar|sir|सर|सिर)\s*(me|mein|में|मे)?\s*(bahut|बहुत|tez|तेज़?|bhaari|भारी)?\s*(dard|दर्द)|headache/i,
+    re: /(sar|sir|सर|सिर)\s*(me|mein|में|मे)?\s*(bahut|बहुत|tez|तेज़?|bhaari|भारी)?\s*(dard|दर्द)|headache|head (is )?(hurting|aching|pain)/i,
   },
   {
     key: 'blurredVision', en: 'Blurred vision', hi: 'धुंधला दिखना',
@@ -17,11 +17,11 @@ export const SYMPTOMS = [
   },
   {
     key: 'dizziness', en: 'Dizziness', hi: 'चक्कर',
-    re: /(chakk?ar|चक्कर)/i,
+    re: /(chakk?ar|चक्कर|dizz)/i,
   },
   {
     key: 'epigastricPain', en: 'Upper stomach pain', hi: 'पेट के ऊपर दर्द',
-    re: /(pet ke upar|पेट के ऊपर|पेट में ऊपर|ऊपर पेट|chhati ke neeche|छाती के नीचे|upper (stomach|abdomen|abdominal))/i,
+    re: /(pet ke upar|पेट के ऊपर|पेट में ऊपर|ऊपर पेट|chhati ke neeche|छाती के नीचे|upper (stomach|abdomen|abdominal)|(stomach|abdomen|abdominal) pain)/i,
   },
   {
     key: 'bleeding', en: 'Vaginal bleeding', hi: 'खून आना',
@@ -33,7 +33,7 @@ export const SYMPTOMS = [
   },
   {
     key: 'reducedFetalMovement', en: 'Reduced fetal movement', hi: 'बच्चा कम हिलना',
-    re: /((bach?ch?a|बच्चा|बच्चे|baby).{0,15}(kam|कम|nahi|nahin|नहीं|नही)\s*(hil|हिल|ghoom|घूम))|((halchal|हलचल|harkat|हरकत).{0,10}(kam|कम|nahi|नहीं|band|बंद))/i,
+    re: /((bach?ch?a|बच्चा|बच्चे|baby).{0,15}(kam|कम|nahi|nahin|नहीं|नही)\s*(hil|हिल|ghoom|घूम))|((halchal|हलचल|harkat|हरकत).{0,10}(kam|कम|nahi|नहीं|band|बंद))|(baby.{0,20}(moving|kick)\w* (less|very little))|((less|reduced|no) (fetal |baby )?movement)/i,
   },
   {
     key: 'highFever', en: 'High fever', hi: 'तेज़ बुखार',
@@ -45,11 +45,11 @@ export const SYMPTOMS = [
   },
   {
     key: 'breathless', en: 'Breathlessness', hi: 'साँस फूलना',
-    re: /((saa?ns?|साँस|सांस)\s*(phool|फूल|nahi|नहीं|लेने में|lene me|ki takleef|की तकलीफ))|breathless/i,
+    re: /((saa?ns?|साँस|सांस)\s*(phool|फूल|nahi|नहीं|लेने में|lene me|ki takleef|की तकलीफ))|breathless|short(ness)? of breath/i,
   },
   {
     key: 'convulsions', en: 'Convulsions', hi: 'दौरा / झटके',
-    re: /(daura|दौरा|dauraa|jhatk|झटक|mirgi|मिर्गी|behosh|बेहोश|fits?\b|convuls)/i,
+    re: /(daura|दौरा|dauraa|jhatk|झटक|mirgi|मिर्गी|behosh|बेहोश|fits?\b|convuls|seizure)/i,
   },
   {
     key: 'vomiting', en: 'Vomiting', hi: 'उल्टी',

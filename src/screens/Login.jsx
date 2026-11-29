@@ -4,6 +4,7 @@ import { ASHA, LANGS } from '../lib/store.js';
 import { Logo } from '../components/Icons.jsx';
 import { UiPicker } from './Settings.jsx';
 import { useT } from '../lib/i18n.js';
+import { sarvamOn } from '../lib/speech.js';
 
 // Multi-select: the languages this ASHA hears on her round. Hindi is always on.
 export function LangPicker({ langs, onChange }) {
@@ -13,10 +14,11 @@ export function LangPicker({ langs, onChange }) {
     <div className="langs" role="group" aria-label="Languages">
       {LANGS.map((l) => {
         const on = l.id === 'hi' || langs.includes(l.id);
+        const ready = l.ready || sarvamOn();
         return (
           <button key={l.id} type="button" className={`lang ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={l.id === 'hi'} onClick={() => toggle(l.id)}>
             <span className="lang-name">{l.name}</span>
-            <span className="lang-en">{l.ready ? l.en : `${l.en} · ${t('जल्द', 'soon')}`}</span>
+            <span className="lang-en">{ready ? l.en : `${l.en} · ${t('जल्द', 'soon')}`}</span>
           </button>
         );
       })}

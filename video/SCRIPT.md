@@ -1,37 +1,48 @@
-# AshaVaani demo video: voiceover script (2:00)
+# AshaVaani demo video: voiceover script v2 (about 2:35)
 
-Read at a calm, natural pace (about 130 words a minute). Each numbered line is one clip. Leave a short breath between lines. Record in a quiet room with the phone close to your mouth, and send one file per line (line01.m4a, line02.m4a, ...) or one file with a 2-second gap between lines.
+Read it like you're explaining it to a friend who has never heard of an ASHA. Normal speed, natural pauses. Send one audio file per line (line01.m4a, line02.m4a, ...) or one recording with about 2 seconds of silence between lines. Words in *italics* are Hindi.
 
-Words in *italics* are Hindi; say them the way an ASHA would.
+About 370 words.
 
 | # | Time | On screen | Voiceover |
 |---|---|---|---|
-| 1 | 0:00 to 0:10 | B-roll 1: an ASHA at a doorstep with a pregnant woman | This is an ASHA worker. There are ten lakh of them, and for most Indian families she is the first health worker they ever see. |
-| 2 | 0:10 to 0:22 | Animation: a pregnant woman speaking; her words appear and three of them turn red | A woman eight months pregnant tells her: *"Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai."* To a busy ASHA it sounds like tiredness. To a doctor, it is a warning sign of preeclampsia. |
-| 3 | 0:22 to 0:30 | B-roll 2: you with an ASHA; then the AshaVaani logo | I'm Dr Amith Paruchuri, from AIIMS New Delhi. I built AshaVaani, so every ASHA carries a doctor's judgement in her own voice. |
-| 4 | 0:30 to 0:42 | Phone: sign in, then the village map with coloured houses | She signs in, and her whole village is on the map. Pink is a pregnant woman. Blue, a child due for vaccines. Purple, a BP or sugar follow-up. |
-| 5 | 0:42 to 0:50 | Phone: tap Sunita's house, Start visit, consent | She taps Sunita's house, starts the visit, and asks the family for consent, by voice. |
-| 6 | 0:50 to 1:05 | Phone: Hindi words appear live, danger words light up, the register fills in | Sunita speaks in her own words. The ASHA adds what she measured. AshaVaani writes the register while they talk: blood pressure, weight, and every danger sign. |
-| 7 | 1:05 to 1:13 | Phone: the app reads it back; a spoken *"haan"* confirms | It reads everything back. One *"haan"*, or a spoken correction, and it's confirmed. |
-| 8 | 1:13 to 1:28 | Phone turns red: Possible preeclampsia, refer today, with reasons | Then fixed medical rules, not guesswork, check for danger. Red. Possible preeclampsia. Refer today. And it always shows why. |
-| 9 | 1:28 to 1:38 | Phone: follow-up question, Yes, the alert updates | It tells her what to ask next. Upper stomach pain? Yes. The alert updates. |
-| 10 | 1:38 to 1:48 | A referral slip slides out of the phone; 108 button | One tap makes a referral slip for the hospital, or calls 108. |
-| 11 | 1:48 to 1:56 | Back to the map: Sunita's house is now red; JANANI, U-WIN and NCD portal formats; Hindi and English | Every visit goes back on the map, ready in the format of national portals like JANANI, U-WIN and the NCD portal. In Hindi, or in English. |
-| 12 | 1:56 to 2:00 | End card: logo, line, credit | AshaVaani. A doctor's judgement, at every doorstep. |
+| 1 | 0:00 to 0:13 | B-roll: ASHA walking to a house in a remote village. "Nearly 10 lakh ASHA workers" counts up | In the remotest villages of India, the only health worker most families ever meet is an ASHA. She's a woman from their own village, trained for a few weeks. Not a doctor. There are nearly ten lakh of them, looking after hundreds of millions of people. |
+| 2 | 0:13 to 0:24 | Animation: ASHA visiting houses: pregnant woman, newborn, child vaccine, BP and sugar check | Every day she walks from house to house. She checks on pregnant women and newborn babies, children due for vaccines, and measures blood pressure and sugar for the elderly. Families talk to her in their own language and dialect. |
+| 3 | 0:24 to 0:34 | Stack of paper registers, then a government portal form being typed. "About 10 minutes per visit" | Everything she hears, she writes by hand into thick paper registers. Then she types it all again into government portals. That's about ten minutes of writing for every single visit. |
+| 4 | 0:34 to 0:46 | Animation: pregnant woman speaking, her words in a bubble | And sometimes, the most important words get missed. A woman, eight months pregnant, tells her: *"Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai."* My head has hurt for two days, my feet are swollen, and things look blurry. |
+| 5 | 0:46 to 1:00 | Three phrases turn red. Full red card: "Warning sign of preeclampsia" | To a busy ASHA, who was never trained in clinical medicine, this can sound like simple tiredness. But to a doctor, it's a warning sign of preeclampsia: dangerously high blood pressure in pregnancy, and one of the leading causes of mothers dying in India. |
+| 6 | 1:00 to 1:08 | B-roll: you with an ASHA. Name caption. Then the logo | I'm Dr Amith Paruchuri, from AIIMS New Delhi. I built AshaVaani, so every ASHA has a doctor's judgement with her, just by speaking. |
+| 7 | 1:08 to 1:20 | Phone: sign in, village map. Houses in pink, blue, purple; some houses in two colours | When she signs in, her whole village is on one map. Pink means a pregnant woman lives there. Blue, a child due for vaccines. Purple, someone who needs a BP or sugar check. One house can need more than one. |
+| 8 | 1:20 to 1:26 | Tap Sunita's house, Start visit, consent | She taps Sunita's house, and asks the family if she can record. They say *haan*. |
+| 9 | 1:26 to 1:42 | Hindi words appear live, danger words light up, the register fills in. "22 Indian languages" | Now Sunita simply talks, in her own language. AshaVaani understands twenty-two Indian languages. Then the ASHA says what she measured: BP one-fifty by hundred, swelling in both feet, weight sixty-two kilos. As they speak, the register fills itself in. No writing. |
+| 10 | 1:42 to 1:48 | The app reads it back; *"haan, sahi hai"* | It reads everything back. She says *haan*, or corrects it just by speaking. |
+| 11 | 1:48 to 2:00 | Phone turns red: Possible preeclampsia, send to hospital today, reasons | Then AshaVaani checks the visit against fixed medical rules, the same warning signs doctors look for. Here, the screen turns red. Possible preeclampsia. Send her to the hospital today. And it shows exactly why. |
+| 12 | 2:00 to 2:07 | Follow-up question, Yes, the warning updates | It even tells her what to ask next. Upper stomach pain? Yes. The warning gets stronger. |
+| 13 | 2:07 to 2:13 | Referral note slides out; 108 button | With one tap, it makes a referral note for the hospital, or calls 108 for an ambulance. |
+| 14 | 2:13 to 2:21 | Back to the map, Sunita's house red. JANANI, U-WIN, NCD portal cards | The visit goes back on the map, already in the format of government portals like JANANI, U-WIN and the NCD portal. Nothing to type twice. |
+| 15 | 2:21 to 2:33 | "10 min → under 3 min". "Nearly 3 crore pregnancies a year" | A visit that took ten minutes of writing now takes under three. That's hours back every week for every ASHA. And for the nearly three crore women who get pregnant in India every year, a warning sign won't be missed just because nobody knew what it meant. |
+| 16 | 2:33 to 2:37 | End card: logo, line, credit | AshaVaani. A doctor's judgement, at every doorstep. |
 
-About 255 words. If a line runs long when you read it, that's fine: send it as it is and the video will be re-timed to your voice.
+## Facts behind the numbers
+
+- **Nearly 10 lakh ASHAs**: Government of India figure, about one ASHA per 1,000 people (hence "hundreds of millions of people"). "Millions of ASHAs" would be wrong: there are about one million.
+- **Nearly 3 crore pregnancies a year**: U-WIN coverage (2.9 crore).
+- **About 10 minutes by hand, under 3 by voice**: our own estimate, to be measured in a pilot. Fine to say out loud, but don't put it on a slide as a measured result.
+- **22 Indian languages**: true when the Sarvam speech key is switched on (Sarvam's saaras model covers all 22 scheduled languages). Without the key, the free browser voice handles Hindi and Hinglish.
+- **Preeclampsia**: one of the leading causes of maternal death in India.
 
 ## What to record on Monday
 
-- **B-roll 1** (10 s, line 1): the ASHA walking up to a house and talking with a pregnant woman at the door. Wide shot, then closer on the two of them talking. No faces need to be identifiable if the family prefers.
-- **B-roll 2** (5 s, line 3): you sitting with the ASHA, looking at the phone together. Horizontal (landscape) video, phone or camera held still.
-- Optional: the ASHA's hand holding the phone and pressing the mic (3 s), for a cut-in before line 6.
-- Get verbal consent from everyone on camera, and avoid showing real patient records.
+- **B-roll 1** (13 s, line 1): the ASHA walking to a house in a village lane, then at the door with a pregnant woman.
+- **B-roll 2** (8 s, line 6): you sitting with the ASHA, looking at the phone together.
+- **Paper registers** (5 s, line 3): her real registers, the pages full of handwriting, a hand writing. No patient names readable.
+- Optional (3 s): the ASHA's hand pressing the mic, for line 9.
+- Landscape (horizontal), phone held still. Get verbal consent from everyone on camera.
 
-## What the team animates (placeholders in the draft)
+## What the team animates
 
-- **Animated pregnant woman** speaking (line 2), about 8 s, flat illustration style, the app's colours.
-- **Animated ASHA worker** listening, beside her (line 2).
-- **Animated Dr Amith** (optional, line 3, if B-roll 2 isn't ready).
+- Line 2: the ASHA visiting four houses (pregnant woman, newborn, child getting a vaccine, elderly person with a BP cuff).
+- Line 4: the pregnant woman speaking.
+- Line 6 (only if B-roll 2 isn't ready): you, animated.
 
 Credit line on the end card: Dr Amith Paruchuri, MBBS, AIIMS New Delhi.

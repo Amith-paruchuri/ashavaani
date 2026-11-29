@@ -63,6 +63,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Part | How it works | Key needed? |
 |---|---|---|
 | Speech to text | Browser Web Speech API, `hi-IN` (Chrome or Edge) | No |
+| More languages | Sarvam speech-to-text (saaras), all 22 Indian languages, through our server so the key never reaches the browser. Other languages are also translated to English so the danger rules can read them | Optional: `SARVAM_API_KEY` |
 | Text to speech | Browser SpeechSynthesis, Hindi voice | No |
 | Extraction | Our own lexicon of Hindi, Hinglish and Devanagari symptom words, Hindi number words ("ek sau pachaas"), negation ("khoon nahi aaya") | No |
 | Danger rules | Our own deterministic engine, unit tested | No |
@@ -70,7 +71,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
 | Optional LLM | `LLM_API_KEY` in `.env` (see `.env.example`). Without it the app shows "AI key not set" and uses the built-in rules | Optional |
 
-Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. Better Indic speech engines (Wispr Flow API, Sarvam, Bhashini) can replace the browser recogniser behind the same speech interface.
+Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The GitHub Pages link has no server, so it always uses the free browser voice.
 
 ## Danger rules
 

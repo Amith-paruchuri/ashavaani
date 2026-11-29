@@ -10,6 +10,7 @@ import Portals from './screens/Portals.jsx';
 import Settings from './screens/Settings.jsx';
 import TabBar from './components/TabBar.jsx';
 import { UiLang } from './lib/i18n.js';
+import { setSarvam } from './lib/speech.js';
 import { PATIENTS, loadVisits, saveVisits, loadLogin, saveLogin } from './lib/store.js';
 
 const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
@@ -24,6 +25,7 @@ export default function App() {
   const [record, setRecord] = useState(null);
   const [visits, setVisits] = useState(loadVisits);
   const [aiKeySet, setAiKeySet] = useState(false);
+  const [sttKeySet, setSttKeySet] = useState(false);
   const [auto, setAuto] = useState(false);
   const patient = PATIENTS.find((p) => p.id === patientId);
 
@@ -38,7 +40,7 @@ export default function App() {
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}api/config`)
       .then((r) => (r.ok ? r.json() : {}))
-      .then((c) => setAiKeySet(Boolean(c.aiKeySet)))
+      .then((c) => { setAiKeySet(Boolean(c.aiKeySet)); setSarvam(c.sttKeySet); setSttKeySet(Boolean(c.sttKeySet)); })
       .catch(() => {});
   }, []);
 
@@ -72,7 +74,7 @@ export default function App() {
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
         {login && screen === 'portals' && <Portals visits={visits} />}
         {login && screen === 'settings' && (
-          <Settings ui={ui} onUi={setUi} langs={langs} onLangs={setLangs} aiKeySet={aiKeySet} onLogout={() => { saveLogin(null); setLogin(null); }} />
+          <Settings ui={ui} onUi={setUi} langs={langs} onLangs={setLangs} aiKeySet={aiKeySet} sttKeySet={sttKeySet} onLogout={() => { saveLogin(null); setLogin(null); }} />
         )}
         {login && screen === 'visit' && patient && (
           <Visit patient={patient} auto={auto} onBack={() => go('map')} onDone={(r) => { setRecord(r); go('alert'); }} />

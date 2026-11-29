@@ -2,7 +2,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition);
-export const speechSupported = Boolean(Recognition);
+// Sarvam (22 Indian languages) takes over when the server has a key; otherwise the free browser recogniser.
+let sarvam = false;
+export const setSarvam = (on) => { sarvam = Boolean(on) && typeof MediaRecorder !== 'undefined'; };
+export const sarvamOn = () => sarvam;
+export const speechSupported = Boolean(Recognition) || typeof MediaRecorder !== 'undefined';
 
 // Live speech recognition with interim text, plus a mic level for the waveform.
 export function useSpeech(lang = 'hi-IN') {
@@ -48,9 +52,37 @@ export function useSpeech(lang = 'hi-IN') {
     stopMeter();
   }, []);
 
+  // Sarvam path: record a clip, send it to our server, hand back the text (with an English line for other languages).
+  const startSarvam = async () => {
+    setError(''); setListening(true);
+    await startMeter();
+    const stream = audioRef.current?.stream;
+    if (!stream) { setListening(false); setError('microphone blocked'); return; }
+    const rec = new MediaRecorder(stream);
+    const chunks = [];
+    rec.ondataavailable = (e) => chunks.push(e.data);
+    rec.onstop = async () => {
+      stopMeter();
+      setInterim('…');
+      try {
+        const type = (rec.mimeType || 'audio/webm').split(';')[0];
+        const r = await fetch(`${import.meta.env.BASE_URL}api/stt`, { method: 'POST', headers: { 'Content-Type': type }, body: new Blob(chunks, { type }) });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j.error || r.status);
+        const text = (j.english ? `${j.transcript} (${j.english})` : j.transcript).trim();
+        onFinalRef.current(text, text ? 1 : 0);
+      } catch (e) { setError(String(e.message || e)); }
+      setInterim('');
+      setListening(false);
+    };
+    recRef.current = rec;
+    rec.start();
+  };
+
   const start = useCallback((onFinal) => {
-    if (!Recognition) { setError('unsupported'); return; }
     onFinalRef.current = onFinal || (() => {});
+    if (sarvam) { startSarvam(); return; }
+    if (!Recognition) { setError('unsupported'); return; }
     const rec = new Recognition();
     rec.lang = lang;
     rec.interimResults = true;
@@ -78,7 +110,7 @@ export function useSpeech(lang = 'hi-IN') {
     startMeter();
   }, [lang]);
 
-  useEffect(() => () => { recRef.current?.abort(); stopMeter(); }, []);
+  useEffect(() => () => { recRef.current?.abort?.(); stopMeter(); }, []);
 
   return { supported: speechSupported, listening, interim, error, level, start, stop };
 }

@@ -40,14 +40,7 @@ export function CareBadge({ type, size = 30 }) {
 
 // AshaVaani app mark: आ, the first letter of आशा, speaking. Sari pink with a marigold voice arc.
 export function Logo({ size = 40 }) {
-  return (
-    <svg viewBox="0 0 120 120" width={size} height={size} role="img" aria-label="AshaVaani">
-      <rect width="120" height="120" rx="28" fill="#C2185B" />
-      <text x="52" y="86" textAnchor="middle" fontSize="70" fontWeight="800" fill="#FFF8EE" fontFamily="Mukta, 'Noto Sans Devanagari', sans-serif">आ</text>
-      <path d="M88 46 q8 14 0 28" stroke="#F2B544" strokeWidth="7" fill="none" strokeLinecap="round" />
-      <path d="M99 38 q13 22 0 44" stroke="#F2B544" strokeWidth="6" fill="none" strokeLinecap="round" opacity="0.7" />
-    </svg>
-  );
+  return <img className="logo" src={`${import.meta.env.BASE_URL}logo.png`} width={size} height={size} alt="AshaVaani" />;
 }
 
 // Multicoloured icons for the main tabs. `on` brightens them for the active tab.

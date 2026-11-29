@@ -539,3 +539,6 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .ai-op li { display: flex; gap: 10px; align-items: flex-start; }
 .ai-op li .dot { margin-top: 6px; flex: none; }
 .ai-ask { color: #3E2F86; font-weight: 600; }
+
+/* Logo: the cream tile needs a hairline on the cream page */
+.logo { border-radius: 22%; box-shadow: 0 0 0 1px rgba(35, 49, 122, 0.12); flex: none; }

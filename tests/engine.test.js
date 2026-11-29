@@ -67,3 +67,8 @@ test('English text (Sarvam translation of any Indian language) still triggers th
   const r = buildRecord({ womanText: 'My head is hurting for two days, my feet are swollen and my vision is blurry', ashaText: 'BP 150 by 100' });
   assert.equal(evaluate(r).level, 'red');
 });
+
+test('Sarvam Tamil translation: headache, swollen legs and blurry eyes are all found', () => {
+  const r = buildRecord({ womanText: 'I have had a severe headache for 2 days, my legs are swollen, and my eyes appear blurry.' });
+  assert.ok(r.symptoms.headache?.present && r.symptoms.swelling?.present && r.symptoms.blurredVision?.present);
+});

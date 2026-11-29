@@ -13,7 +13,7 @@ export const SYMPTOMS = [
   },
   {
     key: 'swelling', en: 'Swelling', hi: 'सूजन',
-    re: /(soo?jan|sujan|सूजन|सुजन|sooj|सूज|soj|swell)/i,
+    re: /(soo?jan|sujan|सूजन|सुजन|sooj|सूज|soj|swell|swoll)/i,
   },
   {
     key: 'dizziness', en: 'Dizziness', hi: 'चक्कर',

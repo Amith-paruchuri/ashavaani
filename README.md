@@ -4,7 +4,9 @@
 
 Built for Scaler x Wispr Flow, "India Runs on Voice" (Healthcare), by Dr Amith Paruchuri, MBBS, AIIMS New Delhi.
 
-Live link: https://amith-paruchuri.github.io/ashavaani/ (open in Chrome for live Hindi voice)
+Live app: https://ashavaani-eight.vercel.app (Sarvam speech switched on: speak in any of 22 Indian languages)
+
+Backup link: https://amith-paruchuri.github.io/ashavaani/ (free browser voice, Hindi and Hinglish, open in Chrome)
 
 ## The problem
 
@@ -71,7 +73,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
 | Optional LLM | `LLM_API_KEY` in `.env` (see `.env.example`). Without it the app shows "AI key not set" and uses the built-in rules | Optional |
 
-Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The GitHub Pages link has no server, so it always uses the free browser voice.
+Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The Vercel link runs the same Sarvam route as a small server function (`api/stt.js`), with a per-visitor and daily limit. The GitHub Pages backup has no server, so it always uses the free browser voice.
 
 ## Danger rules
 

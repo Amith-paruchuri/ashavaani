@@ -37,11 +37,15 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
   // Auto-advance like the pregnancy visit: when the mic stops or the sample ends with something said.
   const was = useRef(false);
   const sampleDone = useRef(false);
+  const awaiting = useRef(false);
   useEffect(() => {
-    const stopped = (was.current && !sp.listening) || (sampleDone.current && !playing);
+    if (was.current && !sp.listening) awaiting.current = true;
+    if (sampleDone.current && !playing) awaiting.current = true;
     was.current = sp.listening;
-    if (!done && stopped && text) { sampleDone.current = false; setDone(true); }
-  }, [sp.listening, playing]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Stopped with nothing said: forget it, so typing later does not jump to the next screen.
+    if (awaiting.current && !sp.busy && !sp.listening && !playing && !text) awaiting.current = false;
+    if (!done && awaiting.current && !sp.busy && !sp.listening && !playing && text) { awaiting.current = false; sampleDone.current = false; setDone(true); }
+  }, [sp.listening, sp.busy, playing, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playSample = async () => { setPlaying(true); await streamText(item.sample, setText); setPlaying(false); sampleDone.current = true; };
 
@@ -90,7 +94,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
         </div>
       </header>
       <p className="big-q">{t(PROMPT[item.type][0], PROMPT[item.type][1])}</p>
-      <Transcript live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={text} interim={sp.interim} placeholder={t(item.type === 'imm' ? 'जैसे: "Penta-1 लग गया, बच्चा ठीक है"' : 'जैसे: "BP 150 बाय 96, शुगर 180"', item.type === 'imm' ? 'Like: "Penta-1 lag gaya, bachcha theek hai"' : 'Like: "BP 150 by 96, sugar 180"')} />
+      <Transcript busy={sp.busy} live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={text} interim={sp.interim} placeholder={t(item.type === 'imm' ? 'जैसे: "Penta-1 लग गया, बच्चा ठीक है"' : 'जैसे: "BP 150 बाय 96, शुगर 180"', item.type === 'imm' ? 'Like: "Penta-1 lag gaya, bachcha theek hai"' : 'Like: "BP 150 by 96, sugar 180"')} />
       <Covered items={items} />
       <div className="register is-compact">
         <div className="register-head"><span>{t('जाँच रजिस्टर', 'Visit register')}</span><span className="register-count">{findings.length ? t(`${findings.length} बातें दर्ज`, `${findings.length} recorded`) : t('बोलते ही यहाँ लिखा जाएगा', 'Findings appear here as you speak')}</span></div>

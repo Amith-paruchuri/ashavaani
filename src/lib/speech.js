@@ -26,6 +26,7 @@ const wakeAudio = () => {
 if (typeof document !== 'undefined' && window.speechSynthesis) {
   const unlock = () => {
     try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* ignore */ }
+    try { player().play().catch(() => {}); } catch { /* ignore */ }
     document.removeEventListener('pointerdown', unlock, true);
   };
   document.addEventListener('pointerdown', unlock, true);
@@ -63,6 +64,7 @@ export function useSpeech(lang = 'hi-IN') {
   const [interim, setInterim] = useState('');
   const [error, setError] = useState('');
   const [level, setLevel] = useState(0);
+  const [busy, setBusy] = useState(false); // phrases sent to Sarvam that have not come back yet
   const recRef = useRef(null);
   const onFinalRef = useRef(() => {});
   const audioRef = useRef(null);
@@ -101,9 +103,11 @@ export function useSpeech(lang = 'hi-IN') {
     } catch { /* meter is decorative; recognition still works */ }
   };
 
+  // The button turns off at once; any phrase still being written down arrives a moment later (busy).
   const stop = useCallback(() => {
     recRef.current?.stop();
     stopMeter();
+    setListening(false);
   }, []);
 
   // Sarvam path: record in pieces under 30 s, send each to our server, add the text as it comes back
@@ -115,9 +119,9 @@ export function useSpeech(lang = 'hi-IN') {
     if (!stream) { setListening(false); setError('microphone blocked'); return; }
     let stopped = false;
     let pending = 0;
-    const finish = () => { if (stopped && pending === 0) { setInterim(''); setListening(false); } };
+    const finish = () => { if (pending === 0) { setBusy(false); if (stopped) { setInterim(''); setListening(false); } } };
     const send = async (chunks, type) => {
-      pending++; setInterim('…');
+      pending++; setBusy(true);
       try {
         const r = await fetch(`${import.meta.env.BASE_URL}api/stt`, { method: 'POST', headers: { 'Content-Type': type }, body: new Blob(chunks, { type }) });
         const j = await r.json();
@@ -147,10 +151,11 @@ export function useSpeech(lang = 'hi-IN') {
         const lv = levelRef.current;
         const age = Date.now() - t0;
         if (lv < 0) { if (age > NO_METER_MS) cut(); return; }
-        if (lv > VOICE) { voiced = true; quietAt = 0; if (!pending) setInterim('…'); }
+        if (lv > VOICE) { voiced = true; quietAt = 0; }
         else if (voiced && lv < QUIET) { quietAt = quietAt || Date.now(); if (Date.now() - quietAt > PAUSE_MS && age > MIN_PIECE_MS) cut(); }
       }, 100);
-      recRef.current = { stop: () => { stopped = true; if (rec.state === 'recording') rec.stop(); }, abort: () => { stopped = true; if (rec.state === 'recording') rec.stop(); } };
+      // busy goes on at once so the screen waits for this last phrase; finish() clears it if nothing is sent.
+      recRef.current = { stop: () => { stopped = true; setBusy(true); if (rec.state === 'recording') rec.stop(); else finish(); }, abort: () => { stopped = true; if (rec.state === 'recording') rec.stop(); } };
       rec.start();
     };
     // A Bluetooth or iPhone mic that drops mid-sentence ends the track: keep what was said and tell her.
@@ -196,15 +201,29 @@ export function useSpeech(lang = 'hi-IN') {
 
   useEffect(() => () => { recRef.current?.abort?.(); stopMeter(); }, []);
 
-  return { supported: speechSupported, listening, interim, error, level, start, stop };
+  return { supported: speechSupported, listening, interim, error, level, busy, start, stop };
 }
 
-// Speak Hindi aloud. Resolves when finished so flows can wait for the question to end.
-export function speak(text, lang = 'hi-IN') {
+// One audio element, primed on the first tap: iPhones then let it play later without another tap.
+let audioEl = null;
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+function player() {
+  if (!audioEl) { audioEl = new Audio(SILENT); audioEl.preload = 'auto'; }
+  return audioEl;
+}
+const ttsCache = new Map(); // text -> object URL, so repeated prompts play instantly
+let speakSeq = 0;
+
+export function stopSpeaking() {
+  speakSeq++;
+  window.speechSynthesis?.cancel();
+  if (audioEl) { audioEl.pause(); audioEl.onended = null; }
+}
+
+function speakBrowser(text, lang) {
   return new Promise((resolve) => {
     if (typeof window === 'undefined' || !window.speechSynthesis) return resolve();
     const synth = window.speechSynthesis;
-    synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = 0.95;
@@ -216,6 +235,37 @@ export function speak(text, lang = 'hi-IN') {
     synth.speak(u);
     setTimeout(resolve, 9000);
   });
+}
+
+// Speak Hindi aloud: Sarvam's voice when the server has the key (works on every phone), else the browser's voice.
+// Resolves when finished so flows can wait for the question to end.
+export async function speak(text, lang = 'hi-IN') {
+  if (typeof window === 'undefined' || !text) return;
+  stopSpeaking();
+  const my = speakSeq;
+  if (sarvam) {
+    try {
+      let url = ttsCache.get(text);
+      if (!url) {
+        const r = await fetch(`${import.meta.env.BASE_URL}api/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        const bin = Uint8Array.from(atob(j.audio), (c) => c.charCodeAt(0));
+        url = URL.createObjectURL(new Blob([bin], { type: j.type || 'audio/wav' }));
+        ttsCache.set(text, url);
+      }
+      if (my !== speakSeq) return; // something newer was asked to speak meanwhile
+      const a = player();
+      await new Promise((resolve) => {
+        a.onended = resolve; a.onerror = resolve;
+        a.src = url;
+        a.play().catch(resolve);
+        setTimeout(resolve, 15000);
+      });
+      return;
+    } catch { if (my !== speakSeq) return; /* fall back to the browser voice */ }
+  }
+  await speakBrowser(text, lang);
 }
 
 // Plays a scripted narration word by word, for demos and for judges without a microphone.

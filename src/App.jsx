@@ -13,7 +13,7 @@ import Landing from './screens/Landing.jsx';
 import TabBar from './components/TabBar.jsx';
 import Tour from './components/Tour.jsx';
 import { UiLang } from './lib/i18n.js';
-import { setSarvam, setLangsForSpeech } from './lib/speech.js';
+import { setSarvam, setLangsForSpeech, stopSpeaking } from './lib/speech.js';
 import { ASHA, PATIENTS, HOUSES, loadVisits, saveVisits, loadLogin, saveLogin, loadCare, saveCare } from './lib/store.js';
 
 const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
@@ -62,7 +62,7 @@ export default function App() {
       .catch(() => {});
   }, []);
 
-  const go = (s) => { window.speechSynthesis?.cancel(); if (TABBED.includes(s)) setAuto(false); setScreen(s); };
+  const go = (s) => { stopSpeaking(); if (TABBED.includes(s)) setAuto(false); setScreen(s); };
   const open = (id) => { setPatientId(id); go('visit'); };
   const openCare = (key) => { setCareKey(key); go('care'); };
   const [careHouse, careIdx] = (careKey || '').split(':');

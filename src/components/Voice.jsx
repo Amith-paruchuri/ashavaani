@@ -78,7 +78,7 @@ export function findHits(text) {
   return merged;
 }
 
-export function Transcript({ text, interim, who, placeholder, live }) {
+export function Transcript({ text, interim, who, placeholder, live, busy }) {
   const t = useT();
   const hits = findHits(text || '');
   const parts = [];
@@ -95,7 +95,7 @@ export function Transcript({ text, interim, who, placeholder, live }) {
   if (pos < (text || '').length) parts.push(<span key="end">{text.slice(pos)}</span>);
   return (
     <div className={`transcript ${live ? 'is-live' : ''}`} aria-live="polite">
-      <div className="transcript-who">{live && <span className="live-dot" aria-hidden />}{who}{live && <span className="live-word"> · {t('सुन रहे हैं', 'listening')}</span>}</div>
+      <div className="transcript-who">{live && <span className="live-dot" aria-hidden />}{who}{live && <span className="live-word"> · {t('सुन रहे हैं', 'listening')}</span>}{busy && <span className="busy-word"> · {t('लिख रहे हैं…', 'writing it down…')}</span>}</div>
       {text || interim ? (
         <p>
           {parts}

@@ -145,13 +145,20 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
   };
 
   // Auto-advance: when the mic stops or the sample ends and something was said, go to Check.
+  // With Sarvam the last phrase may still be on its way (sp.busy), so wait for it before moving on.
   const sampleDone = useRef(false);
   const wasListening = useRef(false);
+  const awaiting = useRef(false);
   useEffect(() => {
-    const stopped = (wasListening.current && !sp.listening) || (sampleDone.current && !playing);
+    if (wasListening.current && !sp.listening) awaiting.current = true;
+    if (sampleDone.current && !playing) awaiting.current = true;
     wasListening.current = sp.listening;
-    if (step === 'speak' && stopped && (womanText || ashaText)) { sampleDone.current = false; goConfirm(); }
-  }, [sp.listening, playing]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Stopped with nothing said: forget it, so typing later does not jump to the next screen.
+    if (awaiting.current && !sp.busy && !sp.listening && !playing && !(womanText || ashaText)) awaiting.current = false;
+    if (step === 'speak' && awaiting.current && !sp.busy && !sp.listening && !playing && (womanText || ashaText)) {
+      awaiting.current = false; sampleDone.current = false; goConfirm();
+    }
+  }, [sp.listening, sp.busy, playing, womanText, ashaText]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // "Watch the demo": consent, sample, confirm, all on their own.
   useEffect(() => {
@@ -207,7 +214,7 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
           {step === 'speak' && (
             <>
               <p className="big-q">{t(PROMPTS.speak(patient, consented), PROMPTS_EN.speak(patient, consented))}</p>
-              <Transcript live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={[womanText, ashaText].filter(Boolean).join(', ')} interim={sp.interim} placeholder={t('माइक दबाइए और बोलिए, जैसे: "सिर में दर्द है... बीपी 150 बाय 100"', 'Press the mic and talk, like: "sar mein dard hai... BP 150 by 100"')} />
+              <Transcript busy={sp.busy} live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={[womanText, ashaText].filter(Boolean).join(', ')} interim={sp.interim} placeholder={t('माइक दबाइए और बोलिए, जैसे: "सिर में दर्द है... बीपी 150 बाय 100"', 'Press the mic and talk, like: "sar mein dard hai... BP 150 by 100"')} />
               {off && <p className="coach-off small">⚑ {t('यह विज़िट की बात नहीं लगती। पूछिए:', 'This does not sound like the visit. Ask:')} {t(items.find((i) => !i.done)?.ask[0], items.find((i) => !i.done)?.ask[1])}</p>}
               <Covered items={items} />
               <Register record={live} compact />

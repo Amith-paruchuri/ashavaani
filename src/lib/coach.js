@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from 'react';
+
 // What each kind of visit should cover, so the app can prompt for anything not said yet.
 // has(record, text) is true once the item was mentioned at all (a "no" counts as covered).
 const said = (re) => (_r, text) => re.test(text || '');
@@ -31,6 +33,57 @@ export function checklist(kind, record, text, patient, due = '') {
 }
 
 // Something was said, but nothing on the checklist or in the rules was picked up from it.
-export function looksOffTopic(text, items) {
-  return (text || '').replace(/\s+/g, '').length > 25 && !items.some((i) => i.done);
+export function looksOffTopic(text, items, other = []) {
+  return (text || '').replace(/\s+/g, '').length > 25 && !items.some((i) => i.done) && !other.length;
+}
+
+// ---- AI understanding (Sarvam, when the server has the key) ----
+
+// Sends what was said ~1 s after it stops changing; returns the latest understanding and whether a call is out.
+export function useUnderstand({ on, kind, said, missing, known }) {
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const seq = useRef(0);
+  useEffect(() => {
+    if (!on || !said.trim()) { setBusy(false); return undefined; }
+    const my = ++seq.current;
+    setBusy(true);
+    const id = setTimeout(async () => {
+      try {
+        const r = await fetch(`${import.meta.env.BASE_URL}api/coach`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind, said, missing, known }),
+        });
+        if (!r.ok) throw new Error(String(r.status));
+        const j = await r.json();
+        if (my === seq.current) { setRes(j); setFailed(false); }
+      } catch { if (my === seq.current) setFailed(true); }
+      if (my === seq.current) setBusy(false);
+    }, 900);
+    return () => clearTimeout(id);
+  }, [on, said]); // eslint-disable-line react-hooks/exhaustive-deps
+  return { res, busy, failed };
+}
+
+// Pregnancy visit: AI fills what the word lists missed. Numbers the rules already read win; AI adds signs
+// the lists did not catch, and keeps every other complaint in record.other so nothing she says is dropped.
+export function mergeAncAi(record, res) {
+  if (!res) return record;
+  const out = { ...record, symptoms: { ...record.symptoms } };
+  for (const f of ['systolic', 'diastolic', 'weight', 'sugar']) if (!out[f] && res.vitals?.[f]) out[f] = res.vitals[f];
+  for (const k of res.signs || []) if (!out.symptoms[k]?.present) out.symptoms[k] = { key: k, present: true, phrase: '', source: 'ai' };
+  for (const k of res.denied || []) if (!out.symptoms[k]) out.symptoms[k] = { key: k, present: false, phrase: '', source: 'ai' };
+  out.other = res.complaints || [];
+  return out;
+}
+
+// Vaccine / BP-sugar visit: same idea on the care record (signs is a flat object of true values).
+export function mergeCareAi(record, res) {
+  if (!res) return record;
+  const out = { ...record, signs: { ...record.signs } };
+  for (const f of ['systolic', 'diastolic', 'sugar']) if (!out[f] && res.vitals?.[f]) out[f] = res.vitals[f];
+  for (const k of res.signs || []) out.signs[k] = true;
+  out.other = res.complaints || [];
+  return out;
 }

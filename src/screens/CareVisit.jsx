@@ -6,7 +6,9 @@ import { useSpeech, speak, streamText } from '../lib/speech.js';
 import { buildCareRecord, evaluateCare, CARE_SIGNS } from '../lib/care.js';
 import AiOpinion from '../components/AiOpinion.jsx';
 import { Covered, Coach } from '../components/Coach.jsx';
-import { checklist } from '../lib/coach.js';
+import { checklist, useUnderstand, mergeCareAi } from '../lib/coach.js';
+
+const CARE_KEYS = { imm: ['notFeeding', 'vomitsAll', 'convulsions', 'lethargic', 'fastBreathing', 'fever'], ncd: ['chestPain', 'oneSideWeak', 'slurred', 'faint', 'severeHeadache', 'fastBreathing', 'offMeds'] };
 import { useT } from '../lib/i18n.js';
 
 const LEVEL = { red: ['खतरे का संकेत', 'Danger sign'], amber: ['ध्यान दीजिए', 'Needs follow-up'], green: ['सब ठीक लग रहा है', 'No danger sign found'] };
@@ -24,7 +26,11 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
   const [playing, setPlaying] = useState(false);
   const [done, setDone] = useState(false);
   const sp = useSpeech('hi-IN');
-  const live = useMemo(() => buildCareRecord(item.type, text, item.due), [item, text]);
+  // Word lists first, then the AI fills gaps and keeps every other complaint; the fixed rules decide the level.
+  const rulesRec = useMemo(() => buildCareRecord(item.type, text, item.due), [item, text]);
+  const pre = useMemo(() => checklist(item.type, rulesRec, text, null, item.due), [item, rulesRec, text]);
+  const und = useUnderstand({ on: ai, kind: item.type === 'imm' ? `child vaccine visit, due: ${item.due}` : `adult BP and sugar follow-up: ${item.due}`, said: text, missing: pre.filter((i) => !i.done).map((i) => i.en), known: CARE_KEYS[item.type].map((k) => ({ key: k, en: CARE_SIGNS[k].en })) });
+  const live = useMemo(() => mergeCareAi(rulesRec, und.res), [rulesRec, und.res]);
   const ev = useMemo(() => evaluateCare(live), [live]);
   const items = useMemo(() => checklist(item.type, live, text, null, item.due), [item, live, text]);
 
@@ -44,8 +50,8 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
     was.current = sp.listening;
     // Stopped with nothing said: forget it, so typing later does not jump to the next screen.
     if (awaiting.current && !sp.busy && !sp.listening && !playing && !text) awaiting.current = false;
-    if (!done && awaiting.current && !sp.busy && !sp.listening && !playing && text) { awaiting.current = false; sampleDone.current = false; setDone(true); }
-  }, [sp.listening, sp.busy, playing, text]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!done && awaiting.current && !sp.busy && !und.busy && !sp.listening && !playing && text) { awaiting.current = false; sampleDone.current = false; setDone(true); }
+  }, [sp.listening, sp.busy, und.busy, playing, text]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const playSample = async () => { setPlaying(true); await streamText(item.sample, setText); setPlaying(false); sampleDone.current = true; };
 
@@ -54,6 +60,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
   if (live.systolic) findings.push({ k: 'bp', label: 'BP', value: `${live.systolic}/${live.diastolic}`, flag: live.systolic >= 140 || live.diastolic >= 90 });
   if (live.sugar) findings.push({ k: 'sugar', label: t('शुगर', 'Sugar'), value: `${live.sugar} mg/dL`, flag: live.sugar >= 140 || live.sugar <= 70 });
   Object.keys(live.signs).forEach((k) => findings.push({ k, label: t(CARE_SIGNS[k].hi, CARE_SIGNS[k].en), value: t('हाँ', 'Yes'), flag: true }));
+  (live.other || []).forEach((c) => findings.push({ k: `o${c.en}`, label: t(c.hi, c.en), value: c.detail || t('हाँ', 'Yes'), flag: true }));
 
   if (done) {
     return (
@@ -71,7 +78,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
           </div>
         )}
         <div className="action"><p className="action-line">{t(ev.action.hi, ev.action.en)}</p></div>
-        <Coach kind={item.type === 'imm' ? 'child vaccine visit' : 'adult BP and sugar check'} text={text} items={items} ai={ai} onAddMore={() => setDone(false)} />
+        <Coach res={und.res} busy={und.busy} ai={ai} items={items} offLocal={false} onAddMore={() => setDone(false)} />
         <AiOpinion on={ai} kind={item.type === 'imm' ? 'child vaccine visit' : 'adult BP and sugar check'} notes={text} found={ev.reasons.map((r) => r.en).join('; ')} />
         <div className="alert-actions">
           {ev.level === 'red' && <a className="btn btn-danger" href="tel:108">{t('108 पर कॉल करें', 'Call 108')}</a>}

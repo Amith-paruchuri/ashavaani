@@ -122,6 +122,8 @@ export function Register({ record, compact }) {
     const whereEn = s.key === 'swelling' && s.sites?.length ? ` (${s.sites.join(', ')})` : '';
     rows.push({ id: `s${s.key}${where}`, label: t(def.hi + where, def.en + whereEn), value: t(def.en, 'Yes'), flag: true, source: s.source });
   }
+  // Every other complaint the AI heard (sleep, back pain, burning urine…), so nothing she says is dropped.
+  for (const c of record.other || []) rows.push({ id: `o${c.en}`, label: t(c.hi, c.en), value: c.detail || t('हाँ', 'Yes'), flag: true, source: 'ai' });
   if (record.symptoms?.fetalMovementNormal) rows.push({ id: 'fm', label: t('बच्चे की हलचल', 'Baby movement'), value: 'Normal' });
 
   return (
@@ -143,7 +145,7 @@ export function Register({ record, compact }) {
               >
                 {r.value}
               </motion.span>
-              {r.source && <span className={`reg-src src-${r.source}`}>{r.source === 'mahila' ? t('महिला', 'Woman') : 'ASHA'}</span>}
+              {r.source && <span className={`reg-src src-${r.source}`}>{r.source === 'mahila' ? t('महिला', 'Woman') : r.source === 'ai' ? 'AI' : 'ASHA'}</span>}
             </motion.li>
           ))}
         </AnimatePresence>

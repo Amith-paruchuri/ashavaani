@@ -17,6 +17,7 @@ export function ancRows(visits) {
       'Weight (kg)': v.record.weight || '',
       'Sugar, OGTT 2 h (mg/dL)': v.record.sugar || '',
       'Danger signs': presentSymptoms(v.record).map((s) => SYMPTOM_BY_KEY[s.key].en).join('; '),
+      'Other complaints': (v.record.other || []).map((c) => c.en).join('; '),
       'Risk level': v.level.toUpperCase(),
       'Referred': v.level === 'red' ? 'Yes, FRU' : 'No',
     };

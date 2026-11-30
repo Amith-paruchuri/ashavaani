@@ -78,8 +78,20 @@ export default function Alert({ patient, record: initial, onSave, onBack, auto, 
         </div>
       )}
 
+      {(record.other || []).length > 0 && (
+        <div className="why">
+          <h3>{t(<>और तकलीफ़ें <span className="muted">Other complaints she mentioned</span></>, 'Other complaints she mentioned')}</h3>
+          <ul>
+            {record.other.map((c) => (
+              <li key={c.en}><span className="dot dot-amber" /><span>{t(<><b>{c.hi}</b>{c.detail && ` · ${c.detail}`}<br /><span className="muted">{c.en}</span></>, <><b>{c.en}</b>{c.detail && ` · ${c.detail}`}</>)}</span></li>
+            ))}
+          </ul>
+          <p className="small">{t('ANM या डॉक्टर को बताइए, और अगली विज़िट में फिर पूछिए।', 'Tell the ANM or doctor, and ask again at the next visit.')}</p>
+        </div>
+      )}
+
       <AiOpinion on={ai && !auto} kind={`antenatal visit, ${patient.weeks} weeks pregnant, age ${patient.age}`}
-        notes={[initial.womanText && `Woman said: ${initial.womanText}`, initial.ashaText && `ASHA found: ${initial.ashaText}`, (patient.history || []).length && `Past readings: ${patient.history.map((h) => `week ${h.wk}: BP ${h.sys}/${h.dia}${h.sugar ? `, 2-hour OGTT sugar ${h.sugar} mg/dL` : ''}`).join('; ')}`].filter(Boolean).join('\n')}
+        notes={[initial.womanText && `Woman said: ${initial.womanText}`, initial.ashaText && `ASHA found: ${initial.ashaText}`, (initial.other || []).length && `Other complaints heard: ${initial.other.map((c) => c.en + (c.detail ? ` (${c.detail})` : '')).join(', ')}`, (patient.history || []).length && `Past readings: ${patient.history.map((h) => `week ${h.wk}: BP ${h.sys}/${h.dia}${h.sugar ? `, 2-hour OGTT sugar ${h.sugar} mg/dL` : ''}`).join('; ')}`].filter(Boolean).join('\n')}
         found={evaluate(initial).reasons.map((r) => r.en).join('; ')} />
 
       <div className="alert-trend"><TrendCharts patient={patient} saved={{ record }} /></div>
@@ -138,7 +150,7 @@ export function Referral({ patient, record, ev, onClose }) {
           <dt>Pregnancy</dt><dd>{patient.weeks} weeks</dd>
           <dt>BP / Weight</dt><dd>{record.systolic ? `${record.systolic}/${record.diastolic} mmHg` : 'not recorded'}{record.weight ? ` · ${record.weight} kg` : ''}</dd>
           <dt>Findings</dt>
-          <dd>{presentSymptoms(record).map((s) => `${SYMPTOM_BY_KEY[s.key].en} (${SYMPTOM_BY_KEY[s.key].hi})`).join(', ') || 'None reported'}</dd>
+          <dd>{[...presentSymptoms(record).map((s) => `${SYMPTOM_BY_KEY[s.key].en} (${SYMPTOM_BY_KEY[s.key].hi})`), ...(record.other || []).map((c) => `${c.en} (${c.hi})${c.detail ? `, ${c.detail}` : ''}`)].join(', ') || 'None reported'}</dd>
           <dt>Alert</dt><dd><b>{ev.title.en}</b> · {ev.title.hi}</dd>
           <dt>Reason</dt><dd>{ev.reasons.map((r) => r.en).join('; ')}</dd>
           <dt>Action</dt><dd>{ACTION[ev.level].en} {ACTION[ev.level].hi}</dd>

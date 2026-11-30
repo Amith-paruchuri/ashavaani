@@ -670,3 +670,5 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 
 .busy-word { color: var(--marigold); font-weight: 700; animation: blink 1.2s ease-in-out infinite; }
 @keyframes blink { 50% { opacity: 0.45; } }
+.reg-src.src-ai { background: #efeafc; color: #4b3a99; }
+[data-theme='dark'] .reg-src.src-ai { background: #2a2350; color: #cfc4ff; }

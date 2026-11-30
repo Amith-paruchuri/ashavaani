@@ -144,7 +144,7 @@ test('cleanCoach keeps at most 3 questions and quotes, and survives junk', async
   assert.equal(r.offTopic.length, 1);
   assert.equal(r.questions.length, 3);
   assert.equal(r.questions[1].hi, 'BP?');
-  assert.deepEqual(cleanCoach('not json'), { offTopic: [], questions: [] });
+  assert.deepEqual(cleanCoach('not json').questions, []);
 });
 
 test('visit checklist ticks what was said and flags off-topic talk', async () => {
@@ -159,4 +159,23 @@ test('visit checklist ticks what was said and flags off-topic talk', async () =>
   assert.equal(looksOffTopic(sunitaAsha, items), false);
   const ncd = checklist('ncd', {}, '', null, 'BP check, on amlodipine').map((i) => i.key);
   assert.deepEqual(ncd, ['bp', 'meds', 'symptoms']);
+});
+
+test('AI understanding: keeps every complaint, maps signs, never overrides numbers the rules read', async () => {
+  const { cleanCoach } = await import('../lib/ai.js');
+  const { mergeAncAi } = await import('../src/lib/coach.js');
+  const res = cleanCoach(JSON.stringify({
+    vitals: { systolic: 999, diastolic: 80, weight: 61 },
+    signs: ['dizziness', 'madeUp'], denied: ['bleeding'],
+    complaints: [{ en: 'Trouble sleeping', hi: 'नींद नहीं आना', detail: '3 days' }],
+  }), ['dizziness', 'bleeding']);
+  assert.equal(res.vitals.systolic, null); // 999 is impossible, so the BP pair is dropped
+  assert.deepEqual(res.signs, ['dizziness']);
+  const rec = buildRecord({ ashaText: 'बीपी 150 बाय 100, वजन 62 किलो', womanText: 'मेरे को नींद नहीं आ रहा है' });
+  const merged = mergeAncAi(rec, res);
+  assert.equal(merged.systolic, 150);
+  assert.equal(merged.weight, 62);
+  assert.equal(merged.symptoms.dizziness.present, true);
+  assert.equal(merged.symptoms.bleeding.present, false);
+  assert.equal(merged.other[0].en, 'Trouble sleeping');
 });

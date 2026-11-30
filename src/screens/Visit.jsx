@@ -3,11 +3,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { MicButton, Transcript, Register } from '../components/Voice.jsx';
 import { useSpeech, speak, streamText } from '../lib/speech.js';
 import { buildRecord, applyCorrection, presentSymptoms } from '../lib/extract.js';
-import { YES, NO, SYMPTOM_BY_KEY } from '../lib/lexicon.js';
+import { YES, NO, SYMPTOM_BY_KEY, SYMPTOMS } from '../lib/lexicon.js';
 import { useT } from '../lib/i18n.js';
 import AbhaLine from '../components/AbhaLine.jsx';
 import { Covered, Coach } from '../components/Coach.jsx';
-import { checklist, looksOffTopic } from '../lib/coach.js';
+import { checklist, looksOffTopic, useUnderstand, mergeAncAi } from '../lib/coach.js';
+
+const KNOWN = [...SYMPTOMS.map((s) => ({ key: s.key, en: s.en })), { key: 'fetalMovementNormal', en: 'Baby moving normally' }];
 
 const STEPS = [
   { id: 'consent', hi: 'अनुमति', en: 'Consent' },
@@ -35,6 +37,7 @@ function readBackEn(r) {
   if (r.systolic) parts.push(`BP ${r.systolic}/${r.diastolic}`);
   if (r.weight) parts.push(`weight ${r.weight} kg`);
   presentSymptoms(r).forEach((s) => parts.push(SYMPTOM_BY_KEY[s.key].en.toLowerCase()));
+  (r.other || []).forEach((c) => parts.push(c.en.toLowerCase()));
   return parts.length ? `${parts.join(', ')}. Is this correct?` : 'Nothing recorded. Speak again.';
 }
 
@@ -44,6 +47,7 @@ function readBack(r) {
   if (r.systolic) parts.push(`BP ${r.systolic} बाय ${r.diastolic}`);
   if (r.weight) parts.push(`वज़न ${r.weight} किलो`);
   presentSymptoms(r).forEach((s) => parts.push(SYMPTOM_BY_KEY[s.key].hi));
+  (r.other || []).forEach((c) => parts.push(c.hi));
   return parts.length ? `${parts.join(', ')}। सही है?` : 'कुछ दर्ज नहीं हुआ। दोबारा बोलिए।';
 }
 
@@ -54,7 +58,7 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
   const [consented, setConsented] = useState(true);
   const [womanText, setWomanText] = useState('');
   const [ashaText, setAshaText] = useState('');
-  const [record, setRecord] = useState(null);
+  const [corrections, setCorrections] = useState([]);
   const [typed, setTyped] = useState('');
   const [playing, setPlaying] = useState(false);
   const [showType, setShowType] = useState(false);
@@ -62,25 +66,37 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
   const sp = useSpeech('hi-IN');
   const spoken = useRef({});
 
-  // Live record while she speaks, so the register fills in real time.
-  const live = useMemo(() => record || buildRecord({ womanText, ashaText }), [record, womanText, ashaText]);
   const stepIndex = STEPS.findIndex((s) => s.id === step);
   const said = [womanText, ashaText].filter(Boolean).join(', ');
+  // The record is rebuilt from everything said: word lists first, then the AI fills gaps and catches every
+  // other complaint, then any spoken corrections ("nahi, BP 140 by 100") are applied on top.
+  const rulesRec = useMemo(() => buildRecord({ womanText, ashaText, base: { weeks: patient.weeks } }), [womanText, ashaText, patient.weeks]);
+  const pre = useMemo(() => checklist('anc', rulesRec, said, patient), [rulesRec, said, patient]);
+  const und = useUnderstand({ on: ai, kind: 'pregnancy home visit', said, missing: pre.filter((i) => !i.done).map((i) => i.en), known: KNOWN });
+  const live = useMemo(() => corrections.reduce(applyCorrection, mergeAncAi(rulesRec, und.res)), [rulesRec, und.res, corrections]);
+  const record = step === 'confirm' ? live : null;
   const items = useMemo(() => checklist('anc', live, said, patient), [live, said, patient]);
-  const off = !sp.listening && !playing && looksOffTopic(said, items);
+  const off = !ai && !sp.listening && !playing && looksOffTopic(said, items, live.other);
 
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
 
   // Speak each step's prompt once when the step opens.
   useEffect(() => {
     if (PROMPTS[step] && !spoken.current[step]) { spoken.current[step] = true; speak(PROMPTS[step](patient, consented)); }
-    if (step === 'confirm' && record) {
-      if (record.issues.length) {
-        const i = record.issues[0];
-        speak(`${FIELD_HI[i.field]} ${i.value} सही नहीं लगता। फिर से बोलिए।`);
-      } else speak(readBack(record));
-    }
-  }, [step, record, patient, consented]);
+  }, [step, patient, consented]);
+
+  // Read back once on Check, after the AI has finished, and again after each correction or new finding.
+  const readKey = useRef('');
+  useEffect(() => {
+    if (step !== 'confirm' || und.busy || sp.busy) return;
+    const key = `${corrections.length}:${said.length}`;
+    if (readKey.current === key) return;
+    readKey.current = key;
+    if (live.issues.length) {
+      const i = live.issues[0];
+      speak(`${FIELD_HI[i.field]} ${i.value} सही नहीं लगता। फिर से बोलिए।`);
+    } else speak(readBack(live));
+  }, [step, und.busy, sp.busy, corrections.length, said]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const appendTo = (setter) => (text, conf) => {
     if (conf < LOW_CONFIDENCE || !text) { speak('आवाज़ साफ़ नहीं आई, दोबारा बोलिए।'); flash(t('आवाज़ साफ़ नहीं आई, दोबारा बोलिए', 'Unclear audio, please repeat')); return; }
@@ -89,25 +105,30 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
 
   const goConfirm = () => {
     sp.stop();
-    setRecord(buildRecord({ womanText, ashaText, base: { weeks: patient.weeks } }));
     setStep('confirm');
   };
 
+  // On Check, "haan" saves. Anything else is kept: a correction updates numbers, and any new complaint
+  // ("neend nahi aa rahi") is added to what was said, so the AI and the rules read it too.
   const handleConfirmSpeech = (text) => {
-    if (YES.test(text) && !/\d/.test(text) && !NO.test(text)) { sp.stop(); finish(); return; }
-    setRecord((r) => applyCorrection(r, text));
-    flash(`${t('बदला गया', 'Updated')}: "${text}"`);
+    if (YES.test(text) && !/\d/.test(text) && !NO.test(text) && text.split(/\s+/).length <= 4) { sp.stop(); finish(); return; }
+    setCorrections((c) => [...c, text]);
+    (consented && !/\d/.test(text) ? setWomanText : setAshaText)((prev) => (prev ? `${prev}, ${text}` : text));
+    flash(`${t('जोड़ा गया', 'Added')}: "${text}"`);
   };
 
   // Read the latest record through a ref: speech callbacks are created once and would see stale state.
-  const recordRef = useRef(record);
-  recordRef.current = record;
+  const recordRef = useRef(live);
+  recordRef.current = live;
+  const busyRef = useRef(false);
+  busyRef.current = und.busy || sp.busy;
   const finish = () => {
     const r = recordRef.current;
     if (!r) return;
+    if (busyRef.current) { flash(t('एक पल, अभी समझ रहे हैं…', 'One moment, still understanding what was said…')); return; }
     if (r.issues.length) { speak('पहले गलत संख्या ठीक कीजिए।'); return; }
     // Off-topic talk alone must not become a "no danger sign" visit.
-    if (!r.systolic && !r.weight && !Object.keys(r.symptoms || {}).length) {
+    if (!r.systolic && !r.weight && !Object.keys(r.symptoms || {}).length && !(r.other || []).length) {
       speak('अभी सेहत की कोई बात दर्ज नहीं हुई। नीचे के सवाल पूछिए।');
       flash(t('अभी सेहत की कोई बात दर्ज नहीं हुई। नीचे के सवाल पूछिए।', 'Nothing about her health was recorded yet. Ask the questions below.'));
       return;
@@ -216,6 +237,7 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
               <p className="big-q">{t(PROMPTS.speak(patient, consented), PROMPTS_EN.speak(patient, consented))}</p>
               <Transcript busy={sp.busy} live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={[womanText, ashaText].filter(Boolean).join(', ')} interim={sp.interim} placeholder={t('माइक दबाइए और बोलिए, जैसे: "सिर में दर्द है... बीपी 150 बाय 100"', 'Press the mic and talk, like: "sar mein dard hai... BP 150 by 100"')} />
               {off && <p className="coach-off small">⚑ {t('यह विज़िट की बात नहीं लगती। पूछिए:', 'This does not sound like the visit. Ask:')} {t(items.find((i) => !i.done)?.ask[0], items.find((i) => !i.done)?.ask[1])}</p>}
+              {ai && und.res?.offTopic?.length > 0 && <p className="coach-off small">⚑ {t('यह सेहत की बात नहीं लगती', 'Not about her health')}: “{und.res.offTopic[0].quote}”</p>}
               <Covered items={items} />
               <Register record={live} compact />
               <p className="muted small">{t('सिर्फ़ लिखा हुआ टेक्स्ट रखा जाता है। आवाज़ टेक्स्ट बनते ही मिटा दी जाती है।', 'Only the text is kept. The audio is deleted as soon as it becomes text.')}</p>
@@ -224,14 +246,14 @@ export default function Visit({ patient, onBack, onDone, auto, ai }) {
 
           {step === 'confirm' && record && (
             <>
-              <p className="big-q">{t(readBack(record), readBackEn(record))}</p>
+              <p className="big-q">{und.busy || sp.busy ? t('समझ रहे हैं…', 'Understanding what was said…') : t(readBack(record), readBackEn(record))}</p>
               {record.issues.length > 0 && (
                 <p className="warn">{t(<>{FIELD_HI[record.issues[0].field]} {record.issues[0].value} सही नहीं लगता। फिर से बोलिए, जैसे "नहीं, BP 140 बाय 100"।</>, `${FIELD_EN[record.issues[0].field]} ${record.issues[0].value} looks impossible. Say the correct value, like "Nahi, BP 140 by 100".`)}</p>
               )}
               <Register record={record} />
-              <Coach kind="pregnancy home visit" text={said} items={items} ai={ai} onAddMore={() => { setRecord(null); setStep('speak'); }} />
+              <Coach res={und.res} busy={und.busy} ai={ai} items={items} offLocal={looksOffTopic(said, items, live.other)} onAddMore={() => setStep('speak')} />
               <p className="muted center">{t('"हाँ" बोलिए, या गलती बोलकर ठीक कीजिए: "नहीं, BP 140 बाय 100"', 'Say "haan", or correct by voice: "Nahi, BP 140 by 100"')}</p>
-              <button className="btn btn-quiet small center-btn" onClick={() => { setRecord(null); setStep('speak'); }}>＋ {t('और बोलिए', 'Add more')}</button>
+              <button className="btn btn-quiet small center-btn" onClick={() => setStep('speak')}>＋ {t('और बोलिए', 'Add more')}</button>
             </>
           )}
         </motion.div>

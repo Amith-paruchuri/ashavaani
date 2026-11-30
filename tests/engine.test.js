@@ -179,3 +179,19 @@ test('AI understanding: keeps every complaint, maps signs, never overrides numbe
   assert.equal(merged.symptoms.bleeding.present, false);
   assert.equal(merged.other[0].en, 'Trouble sleeping');
 });
+
+test('a complaint keeps only the duration said next to it', async () => {
+  const { fixDurations } = await import('../lib/ai.js');
+  const said = 'दो दिन से सिर में बहुत दर्द है, पेशाब करते समय जलन होती है, तीन दिन से';
+  const out = fixDurations([
+    { en: 'Headache', hi: 'सिर में दर्द', detail: 'दो दिन से' },
+    { en: 'Burning urine', hi: 'पेशाब करते समय जलन', detail: 'दो दिन से' },
+    { en: 'Back pain', hi: 'कमर दर्द', detail: 'दो दिन से' },
+  ], said);
+  assert.equal(out[0].detail, 'दो दिन से');
+  assert.equal(out[1].detail, 'तीन दिन से');
+  assert.equal(out[2].detail, 'दो दिन से'); // not mentioned at all: left as the model gave it
+  const sleep = fixDurations([{ en: 'Headache', hi: 'सिर में दर्द', detail: 'दो दिन से' }, { en: 'Insomnia', hi: 'नींद नहीं आना', detail: 'दो दिन से' }],
+    'दो दिन से सिर में बहुत दर्द है, पैर सूज गए हैं, और रात को नींद नहीं आती');
+  assert.equal(sleep[1].detail, ''); // no duration was said for sleep
+});

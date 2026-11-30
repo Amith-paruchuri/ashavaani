@@ -129,13 +129,30 @@ export function saveLogin(v) {
 
 // Languages. Hindi and Hinglish work end to end today; the rest are the rollout plan
 // (Chrome can already recognise them, the danger-word lexicons are not built yet).
+// The 22 scheduled languages Sarvam's Saaras model understands, plus Hinglish, most spoken first.
+// states: where each is mainly spoken, for the map. Hindi and Hinglish also work with the free browser voice.
 export const LANGS = [
-  { id: 'hi', name: 'हिन्दी', en: 'Hindi', ready: true },
-  { id: 'hinglish', name: 'Hinglish', en: 'Hindi + English words', ready: true },
-  { id: 'bho', name: 'भोजपुरी', en: 'Bhojpuri' },
-  { id: 'mr', name: 'मराठी', en: 'Marathi' },
-  { id: 'bn', name: 'বাংলা', en: 'Bengali' },
-  { id: 'te', name: 'తెలుగు', en: 'Telugu' },
-  { id: 'ta', name: 'தமிழ்', en: 'Tamil' },
-  { id: 'kn', name: 'ಕನ್ನಡ', en: 'Kannada' },
+  { id: 'hi', name: 'हिन्दी', en: 'Hindi', ready: true, states: ['Uttar Pradesh', 'Bihar', 'Madhya Pradesh', 'Rajasthan', 'Haryana', 'Jharkhand', 'Chhattisgarh', 'Uttarakhand', 'Himachal Pradesh', 'Delhi'] },
+  { id: 'hinglish', name: 'Hinglish', en: 'Hindi + English words', ready: true, states: ['Uttar Pradesh', 'Bihar', 'Madhya Pradesh', 'Rajasthan', 'Haryana', 'Delhi'] },
+  { id: 'bn', name: 'বাংলা', en: 'Bengali', states: ['West Bengal', 'Tripura'] },
+  { id: 'mr', name: 'मराठी', en: 'Marathi', states: ['Maharashtra'] },
+  { id: 'te', name: 'తెలుగు', en: 'Telugu', states: ['Andhra Pradesh', 'Telangana'] },
+  { id: 'ta', name: 'தமிழ்', en: 'Tamil', states: ['Tamil Nadu', 'Puducherry'] },
+  { id: 'gu', name: 'ગુજરાતી', en: 'Gujarati', states: ['Gujarat'] },
+  { id: 'ur', name: 'اردو', en: 'Urdu', states: ['Jammu & Kashmir', 'Telangana', 'Uttar Pradesh'] },
+  { id: 'kn', name: 'ಕನ್ನಡ', en: 'Kannada', states: ['Karnataka'] },
+  { id: 'od', name: 'ଓଡ଼ିଆ', en: 'Odia', states: ['Odisha'] },
+  { id: 'ml', name: 'മലയാളം', en: 'Malayalam', states: ['Kerala', 'Lakshadweep'] },
+  { id: 'pa', name: 'ਪੰਜਾਬੀ', en: 'Punjabi', states: ['Punjab'] },
+  { id: 'as', name: 'অসমীয়া', en: 'Assamese', states: ['Assam'] },
+  { id: 'mai', name: 'मैथिली', en: 'Maithili', states: ['Bihar'] },
+  { id: 'sat', name: 'ᱥᱟᱱᱛᱟᱲᱤ', en: 'Santali', states: ['Jharkhand', 'Odisha', 'West Bengal'] },
+  { id: 'ks', name: 'كٲشُر', en: 'Kashmiri', states: ['Jammu & Kashmir'] },
+  { id: 'ne', name: 'नेपाली', en: 'Nepali', states: ['Sikkim', 'West Bengal'] },
+  { id: 'sd', name: 'سنڌي', en: 'Sindhi', states: ['Gujarat', 'Rajasthan'] },
+  { id: 'doi', name: 'डोगरी', en: 'Dogri', states: ['Jammu & Kashmir'] },
+  { id: 'kok', name: 'कोंकणी', en: 'Konkani', states: ['Goa'] },
+  { id: 'mni', name: 'মৈতৈলোন্', en: 'Manipuri', states: ['Manipur'] },
+  { id: 'brx', name: 'बड़ो', en: 'Bodo', states: ['Assam'] },
+  { id: 'sa', name: 'संस्कृतम्', en: 'Sanskrit', states: ['Uttarakhand', 'Himachal Pradesh'] },
 ];

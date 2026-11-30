@@ -542,3 +542,13 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 
 /* Logo: the cream tile needs a hairline on the cream page */
 .logo { border-radius: 22%; box-shadow: 0 0 0 1px rgba(35, 49, 122, 0.12); flex: none; }
+
+/* Language picker: first six, More, and where each is spoken */
+.lang-pick { display: grid; gap: 10px; }
+.lang-more { justify-self: start; }
+.lang-where { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 12px; background: #fff; border: 1.5px solid var(--rule); }
+.lang-where p { margin: 0; }
+.india-map { flex: none; height: auto; }
+.india-map path { fill: #D9DEF0; stroke: #fff; stroke-width: 0.8; transition: fill 160ms ease; }
+.india-map path.is-lit { fill: #C2185B; }
+.login-title { display: flex; align-items: center; gap: 10px; }

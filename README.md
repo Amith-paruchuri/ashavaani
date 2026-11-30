@@ -104,3 +104,9 @@ tests/               engine tests
 AshaVaani is a prototype for decision support, not a medical device. It does not diagnose. Findings come from a home visit and need clinical confirmation. All patient data in this repository is fictional.
 
 Government portals (JANANI, NCD portal, U-WIN) have no public API for third-party apps. AshaVaani prepares visit details in the format these registers need; real submission would go through a State NHM integration.
+
+## Credits
+
+- India state map: simplified from [India state boundaries](https://github.com/datameet/maps) by the [DataMeet India community](http://datameet.org/), based on the Survey of India ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+- Speech recognition in 22 Indian languages and the AI second opinion: [Sarvam AI](https://www.sarvam.ai/).
+- Village map tiles: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.

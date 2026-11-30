@@ -70,6 +70,14 @@ export default function App() {
   const tabbed = login && TABBED.includes(screen);
   const startTour = () => { setLogin((l) => l || { name: ASHA.name, demo: true }); go('map'); setTour(true); };
 
+  // One-click links (used by the README): ?demo=<patient id> plays that visit by itself, ?tour=1 opens the walkthrough.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const id = q.get('demo');
+    if (id && PATIENTS.some((p) => p.id === id)) { setLogin({ name: ASHA.name, demo: true }); setAuto(true); setPatientId(id); setScreen('visit'); }
+    else if (q.get('tour')) startTour();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   return (
     <UiLang.Provider value={ui}>
     <MotionConfig reducedMotion="user">

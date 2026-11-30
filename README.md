@@ -1,38 +1,85 @@
-# AshaVaani · आशावाणी
+<p align="center">
+  <img src="docs/assets/hero.png" alt="AshaVaani: she speaks in her own language, the register writes itself, Saheli catches the danger signs" width="100%">
+</p>
 
-**Voice help for ASHA workers on antenatal home visits.** The woman speaks, the ASHA speaks, and AshaVaani turns both into a health record, checks it for pregnancy danger signs with fixed medical rules, and tells the ASHA in Hindi what to ask next and when to refer.
+<p align="center">
+  <a href="https://ashavaani-eight.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live_app-open-2E7D4F?style=for-the-badge"></a>
+  <a href="#run-it"><img alt="Docker: one command" src="https://img.shields.io/badge/docker-one_command-1B2240?style=for-the-badge"></a>
+  <a href="#22-indian-languages"><img alt="22 Indian languages" src="https://img.shields.io/badge/languages-22_Indian-C8175F?style=for-the-badge"></a>
+  <a href="#run-it"><img alt="No keys needed" src="https://img.shields.io/badge/keys-none_needed-F4A31B?style=for-the-badge"></a>
+</p>
 
-Built for Scaler x Wispr Flow, "India Runs on Voice" (Healthcare), by Dr Amith Paruchuri, MBBS, AIIMS New Delhi.
+<p align="center"><b>The ASHA and the woman just talk. AshaVaani fills the visit register, and Saheli, its intelligence layer, flags the danger signs and tells the ASHA when to refer.</b><br>
+Built by Dr Amith Paruchuri, final-year medical student at AIIMS New Delhi, for <i>Scaler x Wispr Flow: India Runs on Voice</i> (Healthcare).</p>
 
-Live app: https://ashavaani-eight.vercel.app (Sarvam speech switched on: speak in any of 22 Indian languages)
+**▶ Try it in one click.** Each button opens the live app and plays a full visit by itself:
 
-Backup link: https://amith-paruchuri.github.io/ashavaani/ (free browser voice, Hindi and Hinglish, open in Chrome)
+<p align="center"><a href="https://ashavaani-eight.vercel.app/?demo=sunita"><img src="https://img.shields.io/badge/%E2%96%B6_Sunita%2C_34_weeks-red%3A_possible_preeclampsia-C42B2B?style=for-the-badge" alt="Sunita, 34 weeks: red, possible preeclampsia"></a> <a href="https://ashavaani-eight.vercel.app/?demo=pooja"><img src="https://img.shields.io/badge/%E2%96%B6_Pooja%2C_28_weeks-red%3A_baby_moving_less-C42B2B?style=for-the-badge" alt="Pooja, 28 weeks: red, baby moving less"></a> <a href="https://ashavaani-eight.vercel.app/?demo=meena"><img src="https://img.shields.io/badge/%E2%96%B6_Meena%2C_36_weeks-amber%3A_recheck-E9A227?style=for-the-badge" alt="Meena, 36 weeks: amber, recheck"></a> <a href="https://ashavaani-eight.vercel.app/?tour=1"><img src="https://img.shields.io/badge/%E2%96%B6_Walkthrough-8_steps-1B2240?style=for-the-badge" alt="8-step walkthrough"></a></p>
+
+---
 
 ## The problem
 
-In most Indian villages the first health worker a family sees is an ASHA: a woman from the same village with a few weeks of training, not a doctor. There are about 10 lakh of them. Every day she visits pregnant women and writes everything by hand into registers.
+<img src="docs/assets/scale.jpg" alt="India map coloured by the language ASHAs speak in each state, with dots for ASHA workers in every state: about 10 lakh ASHAs, one for every 1,000 people, 2.9 crore pregnancies a year" width="100%">
 
-A woman 8 months pregnant says: "Do din se sar mein bahut dard hai, pair sooj gaye hain, aankhon ke aage dhundhla dikhta hai." To a busy ASHA this sounds like tiredness. To a doctor it is a warning sign of preeclampsia, a leading cause of maternal death in India. The words were spoken out loud, and nobody knew what they meant.
+In most Indian villages the first health worker a family sees is an **ASHA**: a woman from the same village with a few weeks of training, not a doctor. There are about **10 lakh** of them, one for every 1,000 people, looking after **2.9 crore** pregnancies a year.
 
-## What the app does
+<img src="docs/assets/twice.jpg" alt="Every visit written twice: by hand in a notebook at the doorstep, then typed into a government portal, about 15 minutes of writing a visit" width="100%">
 
-1. **Consent** by voice ("haan" / "nahi").
-2. **Speak**: the woman describes her problems in Hindi, then the ASHA says what she found ("BP 150 by 100, dono pairon mein sujan, weight 62 kilo"), all on one screen. Danger words are highlighted live and each finding is written onto the register as it is recognised. When the talking stops, the app moves on by itself.
-3. **Check: read-back and correction**: the app reads the values aloud and asks "Sahi hai?". The ASHA says "haan" or corrects by voice ("Nahi, BP 140 by 100"). Impossible values (BP 1500, weight 600) are rejected with a spoken re-ask.
-4. **Danger check** by a deterministic rules engine (not AI): red, amber or green, with the exact reason.
-5. **Follow-up questions** spoken one by one, answered by voice; the record and alert update.
-6. **Referral slip** in Hindi and English (print or save as PDF), 108 call button, and a daily summary with the visit in register format.
+Every visit is written **twice**: by hand at the doorstep, then again into a government portal.
 
-Around the visit:
+<img src="docs/assets/words.jpg" alt="Sunita, 34 weeks pregnant, says in Hindi: two days of severe headache, swollen feet, blurred vision. These are warning signs of preeclampsia: refer today" width="100%">
 
-- **App language**: Hindi or English for every button and label (chosen on the sign-in screen or in Settings). Voice prompts to the woman stay in Hindi.
-- **Map-first home** with a bottom tab bar: Map, Visits, a voice button in the middle (say a woman's name to open her visit), Portals and Settings.
-- **Sign-in screen** with a one-tap **demo** button. The prototype login stays on the device; a real launch uses the State NHM login with OTP.
-- **Village map** of the ASHA's beat (OpenStreetMap, no key): every house as a pin, coloured by who needs care there: pregnant woman (pink), child due for immunisation (blue), BP or diabetes follow-up (purple). Pregnant women's pins take the alert colour after a visit. Tap a house to see who lives there, start her visit, or get directions.
-- **BP and sugar trends, and GDM**: each woman's readings across the pregnancy are charted against the 140/90 and sugar 140 lines. A 2-hour 75 g OGTT value of 140 mg/dL or more flags possible gestational diabetes (national GDM guideline) and advises referral to the medical officer.
-- **Vaccine and BP / sugar visits**: tap a blue or purple house and speak once. For a child, the app ticks off the vaccines that were due and checks the WHO / IMNCI danger signs (not feeding, vomiting everything, fits, very drowsy, fast breathing). For an elder, it reads BP and sugar and checks for heart attack or stroke signs. Red, amber or green with the reason, a ring on the house pin, and the result in the U-WIN and NCD portal exports. Cut-offs in `src/lib/care.js` (`NCD_LIMITS`), to be reviewed by a clinician before any pilot.
-- **Languages**: the ASHA picks every language she hears on her round. Hindi and Hinglish work end to end today; Bhojpuri, Marathi, Bengali, Telugu, Tamil and Kannada are listed as coming next.
-- **Government portals**: JANANI, U-WIN and the NCD portal have no public API for outside apps, so each visit is prepared in their fields with JSON export, and the screen says so plainly. ABDM has a public developer sandbox and is the next step (health information provider, with the woman's consent). The U-WIN and NCD logos are shown only to identify the portals; AshaVaani is not affiliated with them.
+And the words that matter most are easy to miss. To a busy ASHA this sounds like tiredness. To a doctor it is **preeclampsia**, a leading cause of mothers dying in India. The words were spoken out loud; nobody knew what they meant.
+
+## The app, live
+
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/assets/live-register.gif" alt="Live app: Sunita's Hindi words stream in, danger words light up and the visit register fills itself" width="300"><br><b>She talks, the register fills itself</b><br>Words stream in live in her language. Danger words light up; BP, weight and signs land in the register.</td>
+<td width="50%" align="center"><img src="docs/assets/saheli-red-flags.gif" alt="Saheli listens to the live transcript, highlights red-flag phrases and collects them: severe headache, swelling, blurred vision, BP 150/100, burning urine" width="300"><br><b>Saheli catches every red flag</b><br>Not only a checklist: any complaint she mentions is kept, and the right next question is asked out loud.</td>
+</tr>
+</table>
+
+| | Paper register | Generic voice notes | **AshaVaani** |
+|---|:---:|:---:|:---:|
+| **Visit recorded by just talking** | ✗ by hand | ✓ audio only | **✓ filled into the register** |
+| Danger signs flagged with the exact reason | ✗ | ✗ | **✓** |
+| Any complaint kept, next question suggested | ✗ | ✗ | **✓ Saheli** |
+| 22 Indian languages | n/a | some | **✓** |
+| Referral note in Hindi and English, call 108 | ✗ | ✗ | **✓ one tap** |
+| Ready in the fields JANANI, U-WIN, NCD portal use | ✗ typed again | ✗ | **✓** |
+| Works with no paid key | ✓ | depends | **✓ rules and browser voice** |
+
+## How a visit works
+
+<img src="docs/assets/visit.jpg" alt="One visit start to finish: consent, she speaks, the ASHA adds findings, read back, red flags" width="100%">
+
+<img src="docs/assets/saheli.jpg" alt="Saheli, AshaVaani's intelligence layer: live transcript with red flags; she says it burns when passing urine, Saheli asks about fever or back pain" width="100%">
+
+<img src="docs/assets/refer.jpg" alt="Red flag found: possible preeclampsia, refer today, with a bilingual referral note already written" width="100%">
+
+## 22 Indian languages
+
+<img src="docs/assets/langs.jpg" alt="India map with each state coloured by its language and labelled in its own script: 22 Indian languages, one app" width="100%">
+
+## Government portals
+
+<img src="docs/assets/portals.jpg" alt="One visit prepared for JANANI, U-WIN, the NCD portal and ABDM, linked to her ABHA number" width="100%">
+
+Every visit is linked to her ABHA number and prepared in the fields JANANI, U-WIN and the NCD portal use. Nothing is submitted automatically yet; these portals have no public API for third-party apps, so real submission would go through a State NHM integration.
+
+## What it depends on, and how it launches
+
+| It depends on | For | If it gets costly or stops |
+|---|---|---|
+| **Sarvam AI** | Speech-to-text in 22 languages, Saheli, spoken questions | Free Chrome voice for Hindi and Hinglish, and a fixed question list |
+| **Vercel** | Hosting the live app and its small server functions | Docker: the same app starts on any server with one command |
+| **Danger rules** (our own code) | Red, amber or green, with the reason | Always on: a referral never waits on AI or a paid service |
+
+Speech and AI each sit behind one small file (`lib/sarvam.js`, `lib/ai.js`), so another provider can be swapped in. Per-visitor and daily limits keep costs predictable.
+
+**Launch:** a pilot with one block's ASHA workers, their ANM and PHC doctor, measuring minutes saved and danger signs caught. It is a web app on her own Android phone, nothing to install, taught at the monthly ASHA meeting. Free for ASHAs, adopted district by district through State NHM, then linked to ABHA records and the portals.
 
 ## Run it
 
@@ -40,27 +87,16 @@ Around the visit:
 docker compose up --build
 ```
 
-Open http://localhost:3000 in **Chrome**. No keys and no `.env` file are needed.
-
-Without Docker:
+Open **http://localhost:3000** in Chrome. **No keys and no `.env` file are needed.** Features that need a key say "key not set" and the app keeps working with the free browser voice and the fixed rules.
 
 ```bash
-npm install && npm run build && npm start
+npm install && npm run build && npm start   # without Docker
+npm test                                     # 23 tests: rules engine, Hindi parsing, Saheli's output checks
 ```
 
-Tests (rules engine and Hindi parsing):
+Optional: copy `.env.example` to `.env` and set `SARVAM_API_KEY` to switch on 22-language speech and Saheli.
 
-```bash
-npm test
-```
-
-### One-tap demo
-
-After **Try the demo**, press **▶ Watch the demo** on the map. Sunita's whole visit plays by itself in about 40 seconds: consent, speech, check, red alert, follow-up questions and the referral slip.
-
-### Demo without a microphone
-
-On the visit screen, press **नमूना आवाज़ · Sample** to play a scripted Hindi narration for each step, or type into the box above the mic. The four sample women cover each outcome: Sunita (red, possible preeclampsia), Pooja (red, reduced fetal movement), Meena (amber) and Rekha (green).
+**Demo without a microphone:** on the visit screen press **▶ Sample** for a scripted Hindi narration, or type into the box above the mic. The sample women cover each outcome: Sunita (red, possible preeclampsia), Pooja (red, reduced fetal movement), Meena (amber) and Rekha (green).
 
 ## No-key design
 
@@ -68,15 +104,13 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 |---|---|---|
 | Speech to text | Browser Web Speech API, `hi-IN` (Chrome or Edge) | No |
 | More languages | Sarvam speech-to-text (saaras), all 22 Indian languages, through our server so the key never reaches the browser. Other languages are also translated to English so the danger rules can read them | Optional: `SARVAM_API_KEY` |
-| Text to speech | Browser SpeechSynthesis, Hindi voice | No |
+| Text to speech | Sarvam voice when the key is set, otherwise the browser's Hindi voice | Optional |
 | Extraction | Our own lexicon of Hindi, Hinglish and Devanagari symptom words, Hindi number words ("ek sau pachaas"), negation ("khoon nahi aaya") | No |
 | Danger rules | Our own deterministic engine, unit tested | No |
+| Saheli, the intelligence layer | Listens to the whole visit, keeps every complaint (e.g. burning urine), flags red flags, asks the next questions out loud, flags talk that is not about health. Without the key a fixed checklist suggests the questions | Optional |
+| AI second opinion | Reads each visit and adds concerns for the ASHA to check. It can never clear a rule's alert | Optional |
 | Map | OpenStreetMap tiles through Leaflet | No |
-| Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
-| AI second opinion | Same `SARVAM_API_KEY`: Sarvam's chat model reads each visit and adds concerns for the ASHA to check. It can never clear a rule's alert. Without the key the fixed rules work alone | Optional |
-| Saheli, the intelligence layer | Same `SARVAM_API_KEY`: listens to the whole visit, keeps every complaint (not only the danger list, e.g. burning urine), flags red flags, asks the next questions out loud, and flags talk that is not about health. Without the key a fixed checklist suggests the questions | Optional |
-
-Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The Vercel link runs the same Sarvam route as a small server function (`api/stt.js`), with a per-visitor and daily limit. The GitHub Pages backup has no server, so it always uses the free browser voice.
+| Storage | Browser localStorage; nothing is stored on a server | No |
 
 ## Danger rules
 
@@ -94,9 +128,12 @@ Every alert names the rule that triggered it. The app never says a woman is safe
 src/lib/lexicon.js   symptom words in Hindi, Hinglish and Devanagari
 src/lib/extract.js   numbers, BP, weight, negation, record building, corrections
 src/lib/rules.js     red / amber / green danger engine and follow-up questions
-src/lib/speech.js    browser speech recognition and Hindi text to speech
-src/screens/         Home, Visit, Alert (with referral slip), Summary
-server.js            serves the app, /api/health, /api/config
+src/lib/coach.js     Saheli on the page: checklist, live understanding, merging AI findings
+src/lib/speech.js    live speech in, Hindi speech out
+lib/ai.js            Saheli and the second opinion (server side), with output checks
+lib/sarvam.js        Sarvam speech-to-text and text-to-speech, with usage limits
+src/screens/         map, visit, alert (with referral slip), portals, summary
+server.js            serves the app and the API routes; api/ is the same for Vercel
 tests/               engine tests
 ```
 
@@ -104,10 +141,9 @@ tests/               engine tests
 
 AshaVaani is a prototype for decision support, not a medical device. It does not diagnose. Findings come from a home visit and need clinical confirmation. All patient data in this repository is fictional.
 
-Government portals (JANANI, NCD portal, U-WIN) have no public API for third-party apps. AshaVaani prepares visit details in the format these registers need; real submission would go through a State NHM integration.
-
 ## Credits
 
 - India state map: simplified from [India state boundaries](https://github.com/datameet/maps) by the [DataMeet India community](http://datameet.org/), based on the Survey of India ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
-- Speech recognition in 22 Indian languages and the AI second opinion: [Sarvam AI](https://www.sarvam.ai/).
+- Speech in 22 Indian languages, Saheli and the AI second opinion: [Sarvam AI](https://www.sarvam.ai/).
 - Village map tiles: [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors.
+- Portal logos are shown only to identify the portals; AshaVaani is not affiliated with or endorsed by them.

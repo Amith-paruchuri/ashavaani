@@ -433,6 +433,26 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .portal-link { font-size: 14px; font-weight: 700; color: #0277bd; text-decoration: none; margin-top: 2px; } .portal-name b { color: var(--ink); font-size: 18px; }
 .portal-status { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pill-closed { background: #FDECEC; color: #9B1C1C; } .pill-open { background: #E6F4EA; color: #1F6B3D; }
+/* Today's sync list and the form preview */
+.sync-card { background: var(--white); border: 1.5px solid var(--ink); border-radius: 18px; padding: 14px 16px; margin-top: 14px; }
+.sync-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.sync-list li { display: flex; align-items: center; gap: 10px; }
+.sync-list li.is-none { opacity: 0.5; }
+.sync-list img { width: 28px; height: 28px; object-fit: contain; }
+.sync-list b { flex: 1; color: var(--ink); }
+.sync-list span { font-weight: 700; }
+.sync-foot { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+.plugin-acts { display: flex; gap: 6px; flex: none; }
+.plugin-acts .btn { white-space: nowrap; }
+.form-prev { border: 1.5px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.form-prev-head { background: var(--ink); color: var(--white); padding: 8px 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; }
+.form-prev-head span { font-size: 12px; opacity: 0.85; }
+.form-prev dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); }
+.form-prev dl > div { background: var(--white); padding: 6px 10px; min-width: 0; }
+.form-prev dt { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.form-prev dd { margin: 0; font-size: 15px; color: var(--text); overflow-wrap: anywhere; }
+.fp-risk.fp-red dd { color: var(--sindoor); font-weight: 800; } .fp-risk.fp-amber dd { color: #a96f00; font-weight: 800; } .fp-risk.fp-green dd { color: var(--leaf); font-weight: 800; }
+.form-prev-nav { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 6px; }
 .portal-how { background: var(--white); border: 1px solid var(--rule); border-radius: 18px; padding: 16px 18px; margin: 16px 0 10px; }
 .portal-how ol { margin: 8px 0 8px; padding-left: 20px; display: grid; gap: 8px; }
 

@@ -58,7 +58,7 @@ export function LangPicker({ langs, onChange }) {
           {focus ? <><b>{name(focus)}</b><br />{t('मुख्य रूप से', 'Mainly spoken in')} {focus.states.join(', ')}</>
             : picked ? (here.length
               ? <><b>{picked}</b><br />{here.map(name).join(', ')} {t('चालू', 'turned on')}</>
-              : <><b>{picked}</b><br />{t('यहाँ की भाषा Sarvam की 22 में नहीं है। हिन्दी और अंग्रेज़ी चलेंगी।', 'Its own languages are not among Sarvam’s 22. Hindi and English still work.')}</>)
+              : <><b>{picked}</b><br />{t('यहाँ की भाषा अभी शामिल नहीं है। हिन्दी और अंग्रेज़ी चलेंगी।', 'Its own languages are not included yet. Hindi and English still work.')}</>)
             : <><b>{t('अपना राज्य छुइए', 'Tap your state')}</b><br />{t('उसकी भाषाएँ अपने आप चालू हो जाएँगी', 'and its languages turn on. Shaded: the languages you have chosen.')}</>}
         </p>
       </div>

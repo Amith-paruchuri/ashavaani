@@ -6,7 +6,28 @@ import { HOUSES, PATIENTS } from '../lib/store.js';
 import { CARE, CareBadge } from '../components/Icons.jsx';
 import { useT } from '../lib/i18n.js';
 
-const HOUSE_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="#fff" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>';
+// Each house is drawn as a little village house: the roof carries the care colour (split when a house needs
+// two kinds of care), the walls and shape vary so the beat looks like a real village. Grey roof: nothing due.
+const WALLS = ['#F4EBDD', '#BFE3EC', '#F6C9D0', '#F3D27A', '#D9A27A', '#C8E6C0', '#E6D3F0'];
+const SHAPES = {
+  gable: (r, w) => `<rect x="10" y="22" width="28" height="18" fill="${w}"/><polygon points="5,24 24,7 43,24" fill="${r}"/><rect x="21" y="29" width="7" height="11" class="d"/><rect x="13" y="27" width="5" height="5" class="w"/><rect x="31" y="27" width="5" height="5" class="w"/>`,
+  flat: (r, w) => `<rect x="29" y="1" width="8" height="7" rx="1" class="w"/><rect x="9" y="17" width="30" height="23" fill="${w}"/><rect x="6" y="8" width="36" height="10" rx="2" fill="${r}"/><rect x="13" y="28" width="7" height="12" class="d"/><rect x="24" y="22" width="5" height="5" class="w"/><rect x="31" y="22" width="5" height="5" class="w"/>`,
+  hut: (r, w) => `<rect x="12" y="23" width="24" height="17" rx="3" fill="${w}"/><path d="M5 27 Q24 -2 43 27 Z" fill="${r}"/><path d="M21 40v-6a3 3 0 0 1 6 0v6z" class="d"/>`,
+  tall: (r, w) => `<rect x="13" y="11" width="22" height="29" fill="${w}"/><rect x="10" y="2" width="28" height="10" rx="2" fill="${r}"/><rect x="11" y="23" width="26" height="2.5" fill="${r}"/><rect x="16" y="14" width="5" height="5" class="w"/><rect x="27" y="14" width="5" height="5" class="w"/><rect x="16" y="29" width="5" height="5" class="w"/><rect x="27" y="31" width="6" height="9" class="d"/>`,
+  shed: (r, w) => `<path d="M9 26 L39 17 V40 H9 Z" fill="${w}"/><polygon points="4,22 44,10 44,18 4,30" fill="${r}"/><rect x="28" y="29" width="7" height="11" class="d"/><rect x="13" y="29" width="6" height="5" class="w"/>`,
+};
+const SHAPE_KEYS = Object.keys(SHAPES);
+function houseSvg(h, cols) {
+  const n = Number(h.id.slice(1));
+  const shape = SHAPES[SHAPE_KEYS[(n * 7) % SHAPE_KEYS.length]];
+  const wall = WALLS[(n * 3) % WALLS.length];
+  const id = `roof-${h.id}`;
+  const grad = cols.length > 1
+    ? `<defs><linearGradient id="${id}">${cols.map((c, i) => `<stop offset="${i / cols.length}" stop-color="${c}"/><stop offset="${(i + 1) / cols.length}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`
+    : '';
+  const roof = cols.length > 1 ? `url(#${id})` : cols[0] || '#9A8F86';
+  return `<svg viewBox="0 0 48 46" width="54" height="52" aria-hidden="true">${grad}<ellipse class="hut-ground" cx="24" cy="41.5" rx="17" ry="3.6"/><g class="hut-body">${shape(roof, wall)}</g></svg>`;
+}
 export const LEVEL_TEXT = { red: ['आज रेफ़र', 'Refer today'], amber: ['2-3 दिन में जाँच', 'Recheck in 2-3 days'], green: ['ठीक', 'No danger sign'] };
 
 // Beat map: every house on the ASHA's round, coloured by who needs care there. No map key needed.
@@ -44,13 +65,12 @@ export default function VillageMap({ visits, care = {}, onOpen, onOpenCare, top,
       // The pin's ring shows the most urgent result of any visit in the house.
       const lvls = h.care.map((c, i) => (c.type === 'anc' ? visits[c.patient]?.level : care[`${h.id}:${i}`]?.level)).filter(Boolean);
       const lvl = ['red', 'amber', 'green'].find((l) => lvls.includes(l));
-      // One colour per kind of care; a house needing two or three kinds gets a split pin.
+      // One colour per kind of care; a house needing two or three kinds gets a split roof.
       const cols = [...new Set(shown.map((c) => CARE[c.type].color))];
-      const main = !cols.length ? '#8a93b5' : cols.length === 1 ? cols[0] : `linear-gradient(90deg, ${cols.map((c, i) => `${c} ${(i * 100) / cols.length}% ${((i + 1) * 100) / cols.length}%`).join(', ')})`;
       const dots = shown.map((c) => `<i style="background:${CARE[c.type].color}"></i>`).join('');
       const icon = L.divIcon({
-        className: 'pin-host', iconSize: [40, 48], iconAnchor: [20, 46],
-        html: `<div class="pin ${lvl ? `lvl-${lvl}` : ''} ${sel === h.id ? 'is-sel' : ''}" style="--c:${main}">${HOUSE_SVG}</div><span class="pin-dots">${dots}</span>`,
+        className: 'pin-host', iconSize: [54, 62], iconAnchor: [27, 48],
+        html: `<div class="hut ${lvl ? `lvl-${lvl}` : ''} ${sel === h.id ? 'is-sel' : ''} ${h.care.length ? '' : 'is-quiet'}">${houseSvg(h, cols)}</div><span class="pin-dots">${dots}</span>`,
       });
       L.marker(h.pos, { icon, title: h.family, keyboard: true })
         .on('click', (e) => { L.DomEvent.stopPropagation(e); setSel(h.id); })

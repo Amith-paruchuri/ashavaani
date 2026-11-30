@@ -1,3 +1,4 @@
+import ThemeToggle from '../components/ThemeToggle.jsx';
 import { LangPicker } from './Login.jsx';
 import { ASHA } from '../lib/store.js';
 import { Icon } from '../components/Icons.jsx';
@@ -46,10 +47,13 @@ function MicPicker() {
 // App language picker: one choice for buttons and labels.
 export function UiPicker({ ui, onUi }) {
   return (
-    <div className="ui-pick" role="radiogroup" aria-label="App language">
-      {[['hi', 'हिन्दी'], ['en', 'English']].map(([id, name]) => (
-        <button key={id} type="button" role="radio" aria-checked={ui === id} className={ui === id ? 'is-on' : ''} onClick={() => onUi(id)}>{name}</button>
-      ))}
+    <div className="ui-row">
+      <div className="ui-pick" role="radiogroup" aria-label="App language">
+        {[['hi', 'हिन्दी'], ['en', 'English']].map(([id, name]) => (
+          <button key={id} type="button" role="radio" aria-checked={ui === id} className={ui === id ? 'is-on' : ''} onClick={() => onUi(id)}>{name}</button>
+        ))}
+      </div>
+      <ThemeToggle />
     </div>
   );
 }

@@ -8,7 +8,7 @@ import { ASHA } from '../lib/store.js';
 import { useT } from '../lib/i18n.js';
 
 // Desktop landing page: what AshaVaani is in one look, one way in (Try it yourself), and the ASHA sign-in.
-export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
+export default function Landing({ langs, onLangs, ui, onUi, onLogin, onTour }) {
   const t = useT();
   const signIn = useRef(null);
   const tryIt = () => onLogin({ name: ASHA.name, demo: true });
@@ -20,6 +20,7 @@ export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
         <div className="ld-brand"><Logo size={44} /><span>AshaVaani<small>आशावाणी</small></span></div>
         <div className="ld-actions">
           <UiPicker ui={ui} onUi={onUi} />
+          <button className="btn btn-quiet" onClick={onTour}>{t('वॉकथ्रू', 'Walkthrough')}</button>
           <button className="btn btn-quiet" onClick={toSignIn}>{t('ASHA लॉगिन', 'ASHA sign in')}</button>
           <button className="btn btn-go" onClick={tryIt}>{t('खुद आज़माइए', 'Try it yourself')}</button>
         </div>
@@ -33,6 +34,7 @@ export default function Landing({ langs, onLangs, ui, onUi, onLogin }) {
         )}</p>
         <div className="ld-cta">
           <button className="btn btn-go" onClick={tryIt}>{t('खुद आज़माइए', 'Try it yourself')}</button>
+          <button className="btn btn-quiet" onClick={onTour}>{t('वॉकथ्रू देखिए', 'Take the walkthrough')}</button>
           <button className="btn btn-quiet" onClick={toSignIn}>{t('ASHA लॉगिन', 'ASHA sign in')}</button>
         </div>
         <p className="ld-note">{t('किसी अकाउंट की ज़रूरत नहीं: हर विज़िट में ▶ नमूना बटन है। यह सहायता है, निदान नहीं।', 'No account needed: every visit has a ▶ Sample button that speaks for you. Decision support, not a diagnosis.')}</p>

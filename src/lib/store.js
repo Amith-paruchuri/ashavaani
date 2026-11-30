@@ -117,6 +117,22 @@ export const HOUSES = [
   { id: 'h13', family: 'Raju ka ghar', pos: [28.3143, 77.3960], care: [{ type: 'anc', patient: 'lakshmi' }] },
   { id: 'h14', family: 'Kishan ka ghar', pos: [28.3072, 77.4002], care: [{ type: 'anc', patient: 'gudiya' }] },
   { id: 'h10', family: 'Naresh ka ghar', pos: [28.3070, 77.3982], care: [{ type: 'imm', who: 'Rohan, 10 weeks', due: 'Penta-2, OPV-2, Rota-2', sample: 'Rohan ko Penta-2 aur OPV-2 lag gaye. Rota-2 nahi laga, stock khatam tha.' }] },
+  { id: 'h15', family: 'Sunil ka ghar', pos: [28.3150, 77.3948], care: [{ type: 'imm', who: 'Anjali, 14 weeks', due: 'Penta-3, OPV-3, Rota-3', sample: 'Anjali ko Penta-3, OPV-3 aur Rota-3 teeno lag gaye. Bachchi theek hai, doodh achhe se pee rahi hai.' }] },
+  { id: 'h16', family: 'Babulal ka ghar', pos: [28.3134, 77.3924], care: [{ type: 'ncd', who: 'Babulal, 67', due: 'BP check, on telmisartan', sample: 'BP 138 by 86. Dawai roz le rahe hain, koi takleef nahi.' }] },
+  { id: 'h17', family: 'Harish ka ghar', pos: [28.3108, 77.3958], care: [] },
+  { id: 'h18', family: 'Ashok ka ghar', pos: [28.3098, 77.3972], care: [{ type: 'imm', who: 'Kabir, 18 months', due: 'DPT booster 1, OPV booster', sample: 'Kabir ko DPT booster laga. Polio ki khuraak nahi di, kal dast the.' }] },
+  { id: 'h19', family: 'Salim ka ghar', pos: [28.3091, 77.3915], care: [{ type: 'ncd', who: 'Zubeida, 55', due: 'Sugar check, new diabetes', sample: 'Sugar 186. Dawai pichhle hafte shuru ki hai, thakaan rehti hai.' }] },
+  { id: 'h20', family: 'Mohan ka ghar', pos: [28.3062, 77.3945], care: [] },
+  { id: 'h21', family: 'Pappu ka ghar', pos: [28.3064, 77.3968], care: [{ type: 'imm', who: 'Golu, 9 months', due: 'MR-1', sample: 'Golu ko MR-1 laga. Raat se saans tez chal rahi hai aur doodh kam pee raha hai.' }] },
+  { id: 'h22', family: 'Devender ka ghar', pos: [28.3080, 77.3946], care: [] },
+  { id: 'h23', family: 'Jagdish ka ghar', pos: [28.3104, 77.4010], care: [{ type: 'ncd', who: 'Jagdish, 70', due: 'BP check, missed last month', sample: 'BP 166 by 98. Dawai khatam ho gayi thi, kal se phir shuru ki.' }] },
+  { id: 'h24', family: 'Ravi ka ghar', pos: [28.3136, 77.4012], care: [] },
+  { id: 'h25', family: 'Satish ka ghar', pos: [28.3150, 77.3984], care: [{ type: 'ncd', who: 'Savitri, 59', due: 'BP and sugar check', sample: 'BP 128 by 82, sugar 124. Sab theek hai.' }] },
+  { id: 'h26', family: 'Hari ka ghar', pos: [28.3152, 77.3925], care: [] },
+  { id: 'h27', family: 'Yusuf ka ghar', pos: [28.3095, 77.4004], care: [{ type: 'imm', who: 'Ayaan, 14 weeks', due: 'Penta-3, OPV-3, Rota-3', sample: 'Ayaan ko Penta-3, OPV-3 aur Rota-3 lag gaye. Shaam se halka bukhar hai.' }] },
+  { id: 'h28', family: 'Bhagwan ka ghar', pos: [28.3060, 77.3996], care: [{ type: 'ncd', who: 'Lajwanti, 63', due: 'BP check, on amlodipine', sample: 'BP 196 by 118. Seene mein dard hai aur pasina aa raha hai.' }] },
+  { id: 'h29', family: 'Kailash ka ghar', pos: [28.3115, 77.3932], care: [] },
+  { id: 'h30', family: 'Ramphal ka ghar', pos: [28.3125, 77.3912], care: [] },
 ];
 
 const AUTH = 'ashavaani.login.v1';

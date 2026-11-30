@@ -24,7 +24,7 @@ export default function TabBar({ screen, onGo, visits, onOpen }) {
   };
 
   const tab = (id, icon, hi, en) => (
-    <button className={`tab ${screen === id ? 'is-on' : ''}`} aria-current={screen === id ? 'page' : undefined} onClick={() => { sp.stop(); onGo(id); }}>
+    <button data-tour={id} className={`tab ${screen === id ? 'is-on' : ''}`} aria-current={screen === id ? 'page' : undefined} onClick={() => { sp.stop(); onGo(id); }}>
       <TabIcon name={icon} size={28} />
       <span>{t(hi, en)}</span>
     </button>

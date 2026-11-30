@@ -11,9 +11,10 @@ import Settings from './screens/Settings.jsx';
 import CareVisit from './screens/CareVisit.jsx';
 import Landing from './screens/Landing.jsx';
 import TabBar from './components/TabBar.jsx';
+import Tour from './components/Tour.jsx';
 import { UiLang } from './lib/i18n.js';
 import { setSarvam } from './lib/speech.js';
-import { PATIENTS, HOUSES, loadVisits, saveVisits, loadLogin, saveLogin, loadCare, saveCare } from './lib/store.js';
+import { ASHA, PATIENTS, HOUSES, loadVisits, saveVisits, loadLogin, saveLogin, loadCare, saveCare } from './lib/store.js';
 
 const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
 
@@ -41,6 +42,7 @@ export default function App() {
   const [aiKeySet, setAiKeySet] = useState(false);
   const [sttKeySet, setSttKeySet] = useState(false);
   const [auto, setAuto] = useState(false);
+  const [tour, setTour] = useState(false);
   const patient = PATIENTS.find((p) => p.id === patientId);
 
   useEffect(() => { saveVisits(visits); }, [visits]);
@@ -65,20 +67,21 @@ export default function App() {
   const [careHouse, careIdx] = (careKey || '').split(':');
   const house = HOUSES.find((h) => h.id === careHouse);
   const tabbed = login && TABBED.includes(screen);
+  const startTour = () => { setLogin((l) => l || { name: ASHA.name, demo: true }); go('map'); setTour(true); };
 
   return (
     <UiLang.Provider value={ui}>
     <MotionConfig reducedMotion="user">
       {!login && desktop ? (
-        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />
+        <Landing langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onTour={startTour} />
       ) : (
       <main className={`app ${tabbed ? 'has-tabs' : ''}`}>
         {auto && (screen === 'visit' || screen === 'alert') && (
           <div className="demo-banner" role="status">▶ {ui === 'en' ? 'Demo playing by itself' : 'डेमो अपने आप चल रहा है'} <button onClick={() => setAuto(false)}>{ui === 'en' ? 'Stop' : 'रोकें'}</button></div>
         )}
         <div className="app-scroll" ref={mainRef}>
-        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} />}
-        {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} />}
+        {!login && <Login langs={langs} onLangs={setLangs} ui={ui} onUi={setUi} onLogin={(l) => { setLogin(l); go('map'); }} onTour={startTour} />}
+        {login && screen === 'map' && <MapHome visits={visits} care={care} onOpen={open} onOpenCare={openCare} onTour={startTour} />}
         {login && screen === 'list' && <Home visits={visits} onOpen={open} onSummary={() => go('summary')} />}
         {login && screen === 'portals' && <Portals visits={visits} care={care} />}
         {login && screen === 'care' && house && (
@@ -110,6 +113,7 @@ export default function App() {
         {login && screen === 'summary' && <Summary visits={visits} onReset={() => { setVisits({}); setCare({}); }} />}
         </div>
         {tabbed && <TabBar screen={screen} onGo={go} visits={visits} onOpen={open} />}
+        {tour && login && <Tour onGo={go} onOpen={open} onClose={() => setTour(false)} />}
       </main>
       )}
     </MotionConfig>

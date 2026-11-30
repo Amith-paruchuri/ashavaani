@@ -4,7 +4,7 @@ import VillageMap from './VillageMap.jsx';
 import { useT } from '../lib/i18n.js';
 
 // Home: the village map fills the screen, with the next visit in the bottom panel.
-export default function MapHome({ visits, care, onOpen, onOpenCare }) {
+export default function MapHome({ visits, care, onOpen, onOpenCare, onTour }) {
   const t = useT();
   const done = Object.keys(visits).length;
   const next = PATIENTS.find((p) => !visits[p.id]);
@@ -18,6 +18,7 @@ export default function MapHome({ visits, care, onOpen, onOpenCare }) {
         <span>{t(`नमस्ते, ${ASHA.name} जी`, `Hello, ${ASHA.name}`)}</span>
       </span>
       <span className="map-bar-count" aria-label={t(`${PATIENTS.length} में से ${done} विज़िट पूरी`, `${done} of ${PATIENTS.length} visits done`)}>{done}/{PATIENTS.length}</span>
+      <button className="map-bar-tour" onClick={onTour} aria-label={t('वॉकथ्रू देखिए', 'Start the walkthrough')}>{t('वॉकथ्रू', 'Walkthrough')}</button>
     </div>
   );
 

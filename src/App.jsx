@@ -98,7 +98,7 @@ export default function App() {
           <Settings ui={ui} onUi={setUi} langs={langs} onLangs={setLangs} aiKeySet={aiKeySet} sttKeySet={sttKeySet} onLogout={() => { saveLogin(null); setLogin(null); }} />
         )}
         {login && screen === 'visit' && patient && (
-          <Visit patient={patient} auto={auto} onBack={() => go('map')} onDone={(r) => { setRecord(r); go('alert'); }} />
+          <Visit patient={patient} auto={auto} ai={aiKeySet} onBack={() => go('map')} onDone={(r) => { setRecord(r); go('alert'); }} />
         )}
         {login && screen === 'alert' && patient && record && (
           <Alert

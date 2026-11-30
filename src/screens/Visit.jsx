@@ -5,6 +5,9 @@ import { useSpeech, speak, streamText } from '../lib/speech.js';
 import { buildRecord, applyCorrection, presentSymptoms } from '../lib/extract.js';
 import { YES, NO, SYMPTOM_BY_KEY } from '../lib/lexicon.js';
 import { useT } from '../lib/i18n.js';
+import AbhaLine from '../components/AbhaLine.jsx';
+import { Covered, Coach } from '../components/Coach.jsx';
+import { checklist, looksOffTopic } from '../lib/coach.js';
 
 const STEPS = [
   { id: 'consent', hi: 'अनुमति', en: 'Consent' },
@@ -45,7 +48,7 @@ function readBack(r) {
 }
 
 // One listening step: she talks, then the ASHA talks. It moves to Check by itself when the talking stops.
-export default function Visit({ patient, onBack, onDone, auto }) {
+export default function Visit({ patient, onBack, onDone, auto, ai }) {
   const t = useT();
   const [step, setStep] = useState('consent');
   const [consented, setConsented] = useState(true);
@@ -62,6 +65,9 @@ export default function Visit({ patient, onBack, onDone, auto }) {
   // Live record while she speaks, so the register fills in real time.
   const live = useMemo(() => record || buildRecord({ womanText, ashaText }), [record, womanText, ashaText]);
   const stepIndex = STEPS.findIndex((s) => s.id === step);
+  const said = [womanText, ashaText].filter(Boolean).join(', ');
+  const items = useMemo(() => checklist('anc', live, said, patient), [live, said, patient]);
+  const off = !sp.listening && !playing && looksOffTopic(said, items);
 
   const flash = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); };
 
@@ -100,6 +106,12 @@ export default function Visit({ patient, onBack, onDone, auto }) {
     const r = recordRef.current;
     if (!r) return;
     if (r.issues.length) { speak('पहले गलत संख्या ठीक कीजिए।'); return; }
+    // Off-topic talk alone must not become a "no danger sign" visit.
+    if (!r.systolic && !r.weight && !Object.keys(r.symptoms || {}).length) {
+      speak('अभी सेहत की कोई बात दर्ज नहीं हुई। नीचे के सवाल पूछिए।');
+      flash(t('अभी सेहत की कोई बात दर्ज नहीं हुई। नीचे के सवाल पूछिए।', 'Nothing about her health was recorded yet. Ask the questions below.'));
+      return;
+    }
     onDone(r);
   };
 
@@ -166,6 +178,7 @@ export default function Visit({ patient, onBack, onDone, auto }) {
         <div>
           <div className="visit-name">{patient.name}</div>
           <div className="muted">{t(`${patient.weeks} हफ़्ते · ${patient.age} वर्ष · पिछला BP ${patient.lastBP}`, `${patient.weeks} weeks · ${patient.age} y · last BP ${patient.lastBP}`)}</div>
+          <AbhaLine patient={patient} />
         </div>
       </header>
 
@@ -195,7 +208,10 @@ export default function Visit({ patient, onBack, onDone, auto }) {
             <>
               <p className="big-q">{t(PROMPTS.speak(patient, consented), PROMPTS_EN.speak(patient, consented))}</p>
               <Transcript live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={[womanText, ashaText].filter(Boolean).join(', ')} interim={sp.interim} placeholder={t('माइक दबाइए और बोलिए, जैसे: "सिर में दर्द है... बीपी 150 बाय 100"', 'Press the mic and talk, like: "sar mein dard hai... BP 150 by 100"')} />
+              {off && <p className="coach-off small">⚑ {t('यह विज़िट की बात नहीं लगती। पूछिए:', 'This does not sound like the visit. Ask:')} {t(items.find((i) => !i.done)?.ask[0], items.find((i) => !i.done)?.ask[1])}</p>}
+              <Covered items={items} />
               <Register record={live} compact />
+              <p className="muted small">{t('सिर्फ़ लिखा हुआ टेक्स्ट रखा जाता है। आवाज़ टेक्स्ट बनते ही मिटा दी जाती है।', 'Only the text is kept. The audio is deleted as soon as it becomes text.')}</p>
             </>
           )}
 
@@ -206,6 +222,7 @@ export default function Visit({ patient, onBack, onDone, auto }) {
                 <p className="warn">{t(<>{FIELD_HI[record.issues[0].field]} {record.issues[0].value} सही नहीं लगता। फिर से बोलिए, जैसे "नहीं, BP 140 बाय 100"।</>, `${FIELD_EN[record.issues[0].field]} ${record.issues[0].value} looks impossible. Say the correct value, like "Nahi, BP 140 by 100".`)}</p>
               )}
               <Register record={record} />
+              <Coach kind="pregnancy home visit" text={said} items={items} ai={ai} onAddMore={() => { setRecord(null); setStep('speak'); }} />
               <p className="muted center">{t('"हाँ" बोलिए, या गलती बोलकर ठीक कीजिए: "नहीं, BP 140 बाय 100"', 'Say "haan", or correct by voice: "Nahi, BP 140 by 100"')}</p>
               <button className="btn btn-quiet small center-btn" onClick={() => { setRecord(null); setStep('speak'); }}>＋ {t('और बोलिए', 'Add more')}</button>
             </>

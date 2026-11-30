@@ -1,6 +1,6 @@
 // Visit data shaped like the fields of the national registers. Format previews only:
 // these portals have no public API, so live submission needs a State NHM integration.
-import { PATIENTS, HOUSES } from './store.js';
+import { PATIENTS, HOUSES, abhaOf } from './store.js';
 import { presentSymptoms } from './extract.js';
 import { SYMPTOM_BY_KEY } from './lexicon.js';
 
@@ -9,6 +9,7 @@ export function ancRows(visits) {
     const p = PATIENTS.find((x) => x.id === id);
     return {
       'Beneficiary': p.name,
+      'ABHA number': abhaOf(p) || 'Not linked',
       'Village': p.village,
       'Visit date': new Date(v.at).toLocaleDateString('en-IN'),
       'Weeks of pregnancy': v.record.weeks || p.weeks,

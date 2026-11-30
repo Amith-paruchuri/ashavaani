@@ -122,3 +122,41 @@ test('AI opinion: sugar concerns dropped unless a sugar is 140 or more', () => {
   assert.equal(dropNormalSugar(c, 'शुगर दो घंटे बाद 152').length, 2);
   assert.equal(dropNormalSugar(c, 'BP 150 by 100').length, 1);
 });
+
+test('formatAbha groups 14 digits as 12-3456-7890-1234 and drops extras', async () => {
+  const { formatAbha } = await import('../src/lib/store.js');
+  assert.equal(formatAbha('00102433810009'), '00-1024-3381-0009');
+  assert.equal(formatAbha('00 1024 3381 0009 99'), '00-1024-3381-0009');
+  assert.equal(formatAbha('00102'), '00-102');
+});
+
+test('spokenDigits reads ABHA numbers said in Hindi, Hinglish or English', async () => {
+  const { spokenDigits, formatAbha } = await import('../src/lib/store.js');
+  assert.equal(spokenDigits('शून्य शून्य एक शून्य दो चार'), '001024');
+  assert.equal(spokenDigits('zero zero ek do, 3381 nau'), '00123381' + '9');
+  assert.equal(formatAbha(spokenDigits('00 1024 3381 0009')), '00-1024-3381-0009');
+  assert.equal(spokenDigits('मेरा नंबर ०० एक'), '001');
+});
+
+test('cleanCoach keeps at most 3 questions and quotes, and survives junk', async () => {
+  const { cleanCoach } = await import('../lib/ai.js');
+  const r = cleanCoach('ok {"offTopic":[{"quote":"sabzi mehngi hai","why":"prices"},{"why":"no quote"}],"questions":[{"hi":"क्या धुंधला दिखता है?","en":"Blurred vision?"},{"en":"BP?"},{},{"hi":"a"},{"hi":"b"}]}');
+  assert.equal(r.offTopic.length, 1);
+  assert.equal(r.questions.length, 3);
+  assert.equal(r.questions[1].hi, 'BP?');
+  assert.deepEqual(cleanCoach('not json'), { offTopic: [], questions: [] });
+});
+
+test('visit checklist ticks what was said and flags off-topic talk', async () => {
+  const { checklist, looksOffTopic } = await import('../src/lib/coach.js');
+  const rec = buildRecord({ womanText: sunitaWoman, ashaText: sunitaAsha });
+  const items = checklist('anc', rec, sunitaWoman + sunitaAsha, { weeks: 34 });
+  const left = items.filter((i) => !i.done).map((i) => i.key);
+  assert.deepEqual(left, ['bleeding']);
+  const chatter = 'aaj bazaar mein sabzi bahut mehngi thi aur TV par serial dekha';
+  const offItems = checklist('anc', buildRecord({ ashaText: chatter }), chatter, { weeks: 34 });
+  assert.equal(looksOffTopic(chatter, offItems), true);
+  assert.equal(looksOffTopic(sunitaAsha, items), false);
+  const ncd = checklist('ncd', {}, '', null, 'BP check, on amlodipine').map((i) => i.key);
+  assert.deepEqual(ncd, ['bp', 'meds', 'symptoms']);
+});

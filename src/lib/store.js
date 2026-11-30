@@ -2,7 +2,7 @@
 
 export const PATIENTS = [
   {
-    id: 'sunita', name: 'Sunita Devi', hi: 'सुनीता', age: 24, weeks: 34, village: 'Rampur', husband: 'Ramesh',
+    id: 'sunita', abha: '00-1024-3381-0001', name: 'Sunita Devi', hi: 'सुनीता', age: 24, weeks: 34, village: 'Rampur', husband: 'Ramesh',
     lastBP: '138/88', lastVisit: '14 Nov',
     history: [{ wk: 20, sys: 118, dia: 76 }, { wk: 26, sys: 126, dia: 80, sugar: 124 }, { wk: 30, sys: 138, dia: 88 }],
     sample: {
@@ -11,7 +11,7 @@ export const PATIENTS = [
     },
   },
   {
-    id: 'meena', name: 'Meena Kumari', hi: 'मीना', age: 29, weeks: 36, village: 'Rampur', husband: 'Suresh',
+    id: 'meena', abha: '00-1024-3381-0002', name: 'Meena Kumari', hi: 'मीना', age: 29, weeks: 36, village: 'Rampur', husband: 'Suresh',
     lastBP: '132/84', lastVisit: '12 Nov',
     history: [{ wk: 24, sys: 124, dia: 80 }, { wk: 28, sys: 128, dia: 82, sugar: 132 }, { wk: 32, sys: 132, dia: 84 }],
     sample: {
@@ -29,7 +29,7 @@ export const PATIENTS = [
     },
   },
   {
-    id: 'rekha', name: 'Rekha Singh', hi: 'रेखा', age: 26, weeks: 22, village: 'Chandpur', husband: 'Vikram',
+    id: 'rekha', abha: '00-1024-3381-0004', name: 'Rekha Singh', hi: 'रेखा', age: 26, weeks: 22, village: 'Chandpur', husband: 'Vikram',
     lastBP: '112/74', lastVisit: '8 Nov',
     history: [{ wk: 14, sys: 110, dia: 70 }, { wk: 18, sys: 112, dia: 74 }],
     sample: {
@@ -38,7 +38,7 @@ export const PATIENTS = [
     },
   },
   {
-    id: 'anita', name: 'Anita Kumari', hi: 'अनीता', age: 26, weeks: 26, village: 'Rampur', husband: 'Prakash',
+    id: 'anita', abha: '00-1024-3381-0005', name: 'Anita Kumari', hi: 'अनीता', age: 26, weeks: 26, village: 'Rampur', husband: 'Prakash',
     lastBP: '114/74', lastVisit: '9 Nov',
     history: [{ wk: 12, sys: 108, dia: 70 }, { wk: 18, sys: 112, dia: 72 }, { wk: 22, sys: 114, dia: 74, sugar: 118 }],
     sample: {
@@ -47,7 +47,7 @@ export const PATIENTS = [
     },
   },
   {
-    id: 'shabnam', name: 'Shabnam Bano', hi: 'शबनम', age: 30, weeks: 32, village: 'Chandpur', husband: 'Irfan',
+    id: 'shabnam', abha: '00-1024-3381-0006', name: 'Shabnam Bano', hi: 'शबनम', age: 30, weeks: 32, village: 'Chandpur', husband: 'Irfan',
     lastBP: '132/86', lastVisit: '11 Nov',
     history: [{ wk: 16, sys: 118, dia: 76 }, { wk: 22, sys: 126, dia: 80, sugar: 126 }, { wk: 28, sys: 132, dia: 86 }],
     sample: {
@@ -65,7 +65,7 @@ export const PATIENTS = [
     },
   },
   {
-    id: 'gudiya', name: 'Gudiya Yadav', hi: 'गुड़िया', age: 24, weeks: 38, village: 'Chandpur', husband: 'Kishan',
+    id: 'gudiya', abha: '00-1024-3381-0008', name: 'Gudiya Yadav', hi: 'गुड़िया', age: 24, weeks: 38, village: 'Chandpur', husband: 'Kishan',
     lastBP: '122/78', lastVisit: '13 Nov',
     history: [{ wk: 26, sys: 118, dia: 76, sugar: 128 }, { wk: 32, sys: 120, dia: 78 }, { wk: 36, sys: 122, dia: 78 }],
     sample: {
@@ -74,6 +74,30 @@ export const PATIENTS = [
     },
   },
 ];
+
+// ABHA (Ayushman Bharat Health Account) numbers: 14 digits, shown as 12-3456-7890-1234.
+// The sample numbers start with 00 so they cannot be mistaken for real ones. Pooja and Lakshmi have none yet.
+const ABHA_KEY = 'ashavaani.abha.v1';
+export function loadAbha() {
+  try { return JSON.parse(localStorage.getItem(ABHA_KEY)) || {}; } catch { return {}; }
+}
+export function saveAbha(id, number) {
+  try { localStorage.setItem(ABHA_KEY, JSON.stringify({ ...loadAbha(), [id]: number })); } catch { /* private mode */ }
+}
+export const abhaOf = (p) => p.abha || loadAbha()[p.id] || '';
+export const formatAbha = (digits) => digits.replace(/\D/g, '').slice(0, 14).replace(/^(\d{2})(\d{0,4})(\d{0,4})(\d{0,4}).*/, (_, a, b, c, d) => [a, b, c, d].filter(Boolean).join('-'));
+
+// Spoken ABHA digits ("zero zero ek do...", "शून्य एक", "०१") -> just the digits, in order.
+const DIGIT_WORDS = {
+  zero: 0, shunya: 0, shoonya: 0, sunya: 0, 'शून्य': 0, 'जीरो': 0, 'ज़ीरो': 0, one: 1, ek: 1, 'एक': 1, two: 2, do: 2, 'दो': 2,
+  three: 3, teen: 3, tin: 3, 'तीन': 3, four: 4, char: 4, chaar: 4, 'चार': 4, five: 5, panch: 5, paanch: 5, 'पाँच': 5, 'पांच': 5,
+  six: 6, chhe: 6, chhah: 6, che: 6, 'छह': 6, 'छः': 6, 'छे': 6, seven: 7, saat: 7, sat: 7, 'सात': 7, eight: 8, aath: 8, ath: 8, 'आठ': 8,
+  nine: 9, nau: 9, no: 9, 'नौ': 9,
+};
+export function spokenDigits(text) {
+  return String(text || '').replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)).toLowerCase()
+    .split(/[^\p{L}\p{M}\d]+/u).map((w) => (/^\d+$/.test(w) ? w : DIGIT_WORDS[w] ?? '')).join('');
+}
 
 export const ASHA = { name: 'Kamla Devi', village: 'Rampur', block: 'Ballabgarh', phc: 'PHC Chhainsa' };
 

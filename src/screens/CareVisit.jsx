@@ -5,6 +5,8 @@ import { CareBadge, CARE } from '../components/Icons.jsx';
 import { useSpeech, speak, streamText } from '../lib/speech.js';
 import { buildCareRecord, evaluateCare, CARE_SIGNS } from '../lib/care.js';
 import AiOpinion from '../components/AiOpinion.jsx';
+import { Covered, Coach } from '../components/Coach.jsx';
+import { checklist } from '../lib/coach.js';
 import { useT } from '../lib/i18n.js';
 
 const LEVEL = { red: ['खतरे का संकेत', 'Danger sign'], amber: ['ध्यान दीजिए', 'Needs follow-up'], green: ['सब ठीक लग रहा है', 'No danger sign found'] };
@@ -24,6 +26,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
   const sp = useSpeech('hi-IN');
   const live = useMemo(() => buildCareRecord(item.type, text, item.due), [item, text]);
   const ev = useMemo(() => evaluateCare(live), [live]);
+  const items = useMemo(() => checklist(item.type, live, text, null, item.due), [item, live, text]);
 
   useEffect(() => { speak(PROMPT[item.type][0]); }, [item.type]);
   useEffect(() => { if (done) speak(`${LEVEL[ev.level][0]}। ${ev.action.hi}`); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -64,6 +67,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
           </div>
         )}
         <div className="action"><p className="action-line">{t(ev.action.hi, ev.action.en)}</p></div>
+        <Coach kind={item.type === 'imm' ? 'child vaccine visit' : 'adult BP and sugar check'} text={text} items={items} ai={ai} onAddMore={() => setDone(false)} />
         <AiOpinion on={ai} kind={item.type === 'imm' ? 'child vaccine visit' : 'adult BP and sugar check'} notes={text} found={ev.reasons.map((r) => r.en).join('; ')} />
         <div className="alert-actions">
           {ev.level === 'red' && <a className="btn btn-danger" href="tel:108">{t('108 पर कॉल करें', 'Call 108')}</a>}
@@ -87,6 +91,7 @@ export default function CareVisit({ house, item, onBack, onSave, ai }) {
       </header>
       <p className="big-q">{t(PROMPT[item.type][0], PROMPT[item.type][1])}</p>
       <Transcript live={sp.listening || playing} who={t('जो बोला गया', 'What was said')} text={text} interim={sp.interim} placeholder={t(item.type === 'imm' ? 'जैसे: "Penta-1 लग गया, बच्चा ठीक है"' : 'जैसे: "BP 150 बाय 96, शुगर 180"', item.type === 'imm' ? 'Like: "Penta-1 lag gaya, bachcha theek hai"' : 'Like: "BP 150 by 96, sugar 180"')} />
+      <Covered items={items} />
       <div className="register is-compact">
         <div className="register-head"><span>{t('जाँच रजिस्टर', 'Visit register')}</span><span className="register-count">{findings.length ? t(`${findings.length} बातें दर्ज`, `${findings.length} recorded`) : t('बोलते ही यहाँ लिखा जाएगा', 'Findings appear here as you speak')}</span></div>
         <ol className="register-lines">

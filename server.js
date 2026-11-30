@@ -3,7 +3,7 @@ import express from 'express';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { allowStt, transcribe } from './lib/sarvam.js';
-import { secondOpinion } from './lib/ai.js';
+import { secondOpinion, visitCoach } from './lib/ai.js';
 
 const app = express();
 const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
@@ -34,6 +34,15 @@ app.post('/api/ai', async (req, res) => {
   const blocked = allowStt(req.ip); // shortcut: shares the speech budget
   if (blocked) return res.status(429).json({ error: blocked });
   try { res.json(await secondOpinion(req.body, sarvamKey)); } catch (e) { res.status(502).json({ error: e.message }); }
+});
+
+// Visit coach (Sarvam chat, same key); same code as api/coach.js.
+app.post('/api/coach', async (req, res) => {
+  if (!sarvamKey) return res.status(503).json({ error: 'key not set' });
+  if (!req.body?.said) return res.status(400).json({ error: 'nothing said' });
+  const blocked = allowStt(req.ip);
+  if (blocked) return res.status(429).json({ error: blocked });
+  try { res.json(await visitCoach(req.body, sarvamKey)); } catch (e) { res.status(502).json({ error: e.message }); }
 });
 
 app.use(express.static(dist));

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ancRows, uwinRows, ncdRows } from '../lib/portals.js';
 import { useT } from '../lib/i18n.js';
-import { MINUTES_BY_HAND, MINUTES_BY_VOICE } from '../lib/store.js';
+import { MINUTES_BY_HAND, MINUTES_BY_VOICE, PATIENTS, abhaOf } from '../lib/store.js';
 
 const logo = (f) => `${import.meta.env.BASE_URL}logos/${f}`;
 
@@ -56,6 +56,8 @@ export default function Portals({ visits, care }) {
   const total = todo.reduce((n, p) => n + p.done.length, 0);
   const refs = todo.reduce((n, p) => n + p.done.filter((r) => r['Risk level'] === 'RED').length, 0);
 
+  const noAbha = PATIENTS.filter((p) => !abhaOf(p));
+
   return (
     <section className="screen portals">
       <h1 className="page-title">{t('सरकारी पोर्टल', 'Government portals')}</h1>
@@ -79,6 +81,7 @@ export default function Portals({ visits, care }) {
             {t(`लगभग ${total * (MINUTES_BY_HAND - MINUTES_BY_VOICE)} मिनट लिखने की बचत (अनुमान)`, `about ${total * (MINUTES_BY_HAND - MINUTES_BY_VOICE)} minutes of writing saved (estimate)`)}
           </p>
         </>)}
+        {noAbha.length > 0 && <p className="sync-abha">{t(`${noAbha.map((p) => p.hi).join(', ')}: ABHA नंबर अभी नहीं जुड़ा। उनकी विज़िट में जोड़िए।`, `${noAbha.map((p) => p.name).join(', ')}: no ABHA number linked yet. Add it in her visit.`)}</p>}
       </div>
 
       <ul className="portal-list">

@@ -194,4 +194,6 @@ test('a complaint keeps only the duration said next to it', async () => {
   const sleep = fixDurations([{ en: 'Headache', hi: 'सिर में दर्द', detail: 'दो दिन से' }, { en: 'Insomnia', hi: 'नींद नहीं आना', detail: 'दो दिन से' }],
     'दो दिन से सिर में बहुत दर्द है, पैर सूज गए हैं, और रात को नींद नहीं आती');
   assert.equal(sleep[1].detail, ''); // no duration was said for sleep
+  const missed = fixDurations([{ en: 'Headache', hi: 'सिर में दर्द', detail: 'दो दिन से' }, { en: 'Burning urine', hi: 'पेशाब में जलन', detail: 'पेशाब करते समय' }], said);
+  assert.equal(missed[1].detail, 'तीन दिन से'); // filled from what she said next to it
 });

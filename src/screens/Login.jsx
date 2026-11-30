@@ -14,20 +14,36 @@ export function LangPicker({ langs, onChange }) {
   const t = useT();
   const [more, setMore] = useState(false);
   const [focus, setFocus] = useState(null);
+  const [picked, setPicked] = useState(null);
   const toggle = (id) => onChange(langs.includes(id) ? langs.filter((x) => x !== id) : [...langs, id]);
   const shown = more ? LANGS : LANGS.slice(0, FIRST);
-  const where = focus || LANGS.find((l) => l.id !== 'hi' && langs.includes(l.id)) || LANGS[0];
+  const isOn = (l) => l.id === 'hi' || langs.includes(l.id);
+  const spokenIn = (st) => LANGS.filter((l) => l.states.includes(st));
+  // Tapping a state turns on every language listed for it; tapping it again just clears the outline.
+  const pick = (st) => {
+    if (st === picked) return setPicked(null);
+    setPicked(st); setFocus(null);
+    const add = spokenIn(st).map((l) => l.id).filter((id) => id !== 'hi' && !langs.includes(id));
+    if (add.length) onChange([...langs, ...add]);
+  };
+  const chosenStates = [...new Set(LANGS.filter(isOn).flatMap((l) => l.states))];
+  const name = (l) => (l.id === 'hinglish' ? 'Hinglish' : l.en);
+  const here = picked ? spokenIn(picked) : [];
   return (
     <div className="lang-pick">
       <div className="langs" role="group" aria-label={t('भाषाएँ', 'Languages')}>
         {shown.map((l) => {
-          const on = l.id === 'hi' || langs.includes(l.id);
+          const on = isOn(l);
           const ready = l.ready || sarvamOn();
           return (
             <button key={l.id} type="button" className={`lang ${on ? 'is-on' : ''}`} aria-pressed={on} disabled={l.id === 'hi'}
-              onClick={() => toggle(l.id)} onMouseEnter={() => setFocus(l)} onFocus={() => setFocus(l)} onMouseLeave={() => setFocus(null)}>
-              <span className="lang-name">{l.name}</span>
-              <span className="lang-en">{ready ? l.en : `${l.en} · ${t('Sarvam से', 'with Sarvam')}`}</span>
+              onClick={() => toggle(l.id)} onMouseEnter={() => setFocus(l)} onFocus={() => setFocus(l)} onMouseLeave={() => setFocus(null)}
+              title={`${name(l)}: ${l.states.join(', ')}`}>
+              <IndiaMap mini lit={l.states} size={34} />
+              <span className="lang-text">
+                <span className="lang-name">{l.name}</span>
+                <span className="lang-en">{ready ? l.en : `${l.en} · ${t('Sarvam से', 'with Sarvam')}`}</span>
+              </span>
             </button>
           );
         })}
@@ -36,8 +52,15 @@ export function LangPicker({ langs, onChange }) {
         {more ? t('कम दिखाइए', 'Show fewer') : t(`और भाषाएँ (${LANGS.length - FIRST})`, `More languages (${LANGS.length - FIRST})`)}
       </button>
       <div className="lang-where">
-        <IndiaMap lit={where.states} size={110} label={`${where.en}: ${where.states.join(', ')}`} />
-        <p className="muted small"><b>{where.id === 'hinglish' ? 'Hinglish' : where.en}</b><br />{t('मुख्य रूप से', 'Mainly spoken in')} {where.states.join(', ')}</p>
+        <IndiaMap lit={focus ? focus.states : chosenStates} picked={focus ? null : picked} size={170} onPick={pick}
+          label={t('राज्य चुनिए', 'Choose a state to turn on its languages')} />
+        <p className="muted small" aria-live="polite">
+          {focus ? <><b>{name(focus)}</b><br />{t('मुख्य रूप से', 'Mainly spoken in')} {focus.states.join(', ')}</>
+            : picked ? (here.length
+              ? <><b>{picked}</b><br />{here.map(name).join(', ')} {t('चालू', 'turned on')}</>
+              : <><b>{picked}</b><br />{t('यहाँ की भाषा Sarvam की 22 में नहीं है। हिन्दी और अंग्रेज़ी चलेंगी।', 'Its own languages are not among Sarvam’s 22. Hindi and English still work.')}</>)
+            : <><b>{t('अपना राज्य छुइए', 'Tap your state')}</b><br />{t('उसकी भाषाएँ अपने आप चालू हो जाएँगी', 'and its languages turn on. Shaded: the languages you have chosen.')}</>}
+        </p>
       </div>
     </div>
   );

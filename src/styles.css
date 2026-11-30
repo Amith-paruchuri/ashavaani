@@ -211,11 +211,12 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .login-demo { min-height: 60px; font-size: 20px; flex-direction: column; gap: 0; border-radius: 18px; }
 .login-demo .muted { color: rgba(255, 255, 255, 0.8); }
 .langs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.lang { display: flex; flex-direction: column; align-items: flex-start; text-align: left; border: 1.5px solid var(--rule); background: var(--white); border-radius: 12px; padding: 8px 12px; }
+.lang { display: flex; align-items: center; gap: 10px; text-align: left; border: 1.5px solid var(--rule); background: var(--white); border-radius: 12px; padding: 8px 12px; }
 .lang:disabled { opacity: 1; cursor: default; }
 .lang.is-on { border-color: var(--ink); background: #e9ecf8; }
 .lang-name { font-weight: 700; font-size: 17px; color: var(--ink); }
 .lang-en { font-size: 12px; color: var(--muted); }
+.lang-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .login-form { display: grid; gap: 10px; margin-top: 8px; }
 .login-form label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
 .login-form input { height: 48px; border: 1px solid var(--rule); border-radius: 12px; padding: 0 14px; background: var(--white); font-size: 18px; color: var(--text); }
@@ -551,4 +552,10 @@ h1, h2, h3 { margin: 0; line-height: 1.2; }
 .india-map { flex: none; height: auto; }
 .india-map path { fill: #D9DEF0; stroke: #fff; stroke-width: 0.8; transition: fill 160ms ease; }
 .india-map path.is-lit { fill: #C2185B; }
+.india-mini path { stroke: none; }
+.india-mini path.is-lit { stroke: #C2185B; stroke-width: 14; stroke-linejoin: round; } /* keeps Goa-sized states visible at icon size */
+.india-map.is-pickable path { cursor: pointer; outline: none; }
+.india-map.is-pickable path:hover, .india-map.is-pickable path:focus-visible { fill: #E8A6C2; }
+.india-map.is-pickable path.is-lit:hover { fill: #a3134b; }
+.india-map path.is-picked { stroke: #23317A; stroke-width: 3; }
 .login-title { display: flex; align-items: center; gap: 10px; }

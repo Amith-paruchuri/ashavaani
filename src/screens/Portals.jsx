@@ -43,11 +43,10 @@ export default function Portals({ visits, care }) {
     try { await navigator.clipboard.writeText(JSON.stringify(rows, null, 2)); setCopied(id); setTimeout(() => setCopied(''), 2000); } catch { /* clipboard blocked */ }
   };
 
-  const NO_API = t('कोई सार्वजनिक API नहीं', 'No public API');
   const portals = [
-    { id: 'janani', url: 'https://janani.mohfw.gov.in/', img: 'janani.png', name: 'JANANI', what: t('गर्भवती महिलाएँ और बच्चे (पहले RCH पोर्टल)', 'Pregnancy and child health records (formerly the RCH portal)'), rows: ancRows(visits), unit: t('विज़िट', 'pregnancy visits'), one: t('विज़िट', 'pregnancy visit'), status: NO_API },
-    { id: 'uwin', url: 'https://uwin.mohfw.gov.in/', img: 'uwin.svg', name: 'U-WIN', what: t('बच्चों और गर्भवती महिलाओं का टीकाकरण', 'Vaccination of children and pregnant women'), rows: uwinRows(care), unit: t('बच्चे', 'children'), one: t('बच्चा', 'child'), status: NO_API },
-    { id: 'ncd', url: 'https://ncd.mohfw.gov.in/', img: 'ncd.png', name: t('NCD पोर्टल', 'NCD portal'), what: t('BP और शुगर की जाँच और फ़ॉलो-अप', 'BP and diabetes screening and follow-up'), rows: ncdRows(care), unit: t('लोग', 'people'), one: t('व्यक्ति', 'person'), status: NO_API },
+    { id: 'janani', url: 'https://janani.mohfw.gov.in/', img: 'janani.png', name: 'JANANI', what: t('गर्भवती महिलाएँ और बच्चे (पहले RCH पोर्टल)', 'Pregnancy and child health records (formerly the RCH portal)'), rows: ancRows(visits), unit: t('विज़िट', 'pregnancy visits'), one: t('विज़िट', 'pregnancy visit') },
+    { id: 'uwin', url: 'https://uwin.mohfw.gov.in/', img: 'uwin.svg', name: 'U-WIN', what: t('बच्चों और गर्भवती महिलाओं का टीकाकरण', 'Vaccination of children and pregnant women'), rows: uwinRows(care), unit: t('बच्चे', 'children'), one: t('बच्चा', 'child') },
+    { id: 'ncd', url: 'https://ncd.mohfw.gov.in/', img: 'ncd.png', name: t('NCD पोर्टल', 'NCD portal'), what: t('BP और शुगर की जाँच और फ़ॉलो-अप', 'BP and diabetes screening and follow-up'), rows: ncdRows(care), unit: t('लोग', 'people'), one: t('व्यक्ति', 'person') },
     { id: 'abdm', url: 'https://abdm.gov.in/', img: 'abdm.png', name: t('ABDM (आयुष्मान भारत डिजिटल मिशन)', 'ABDM (Ayushman Bharat Digital Mission)'), what: t('ABHA ID से जुड़े स्वास्थ्य रिकॉर्ड, महिला की सहमति से', 'Health records linked to her ABHA ID, shared with her consent'), status: t('सार्वजनिक डेवलपर सैंडबॉक्स: हमारा अगला कदम', 'Public developer sandbox: our next step'), open: true },
   ];
 
@@ -93,7 +92,7 @@ export default function Portals({ visits, care }) {
                 <a className="portal-link" href={p.url} target="_blank" rel="noreferrer">{p.url.replace(/^https:\/\/|\/$/g, '')} ↗</a></div>
             </div>
             <div className="portal-status">
-              <span className={`pill ${p.open ? 'pill-open' : 'pill-closed'}`}>{p.status}</span>
+              {p.open && <span className="pill pill-open">{p.status}</span>}
               {!p.open && <span className="muted small">{t('आज: उसके फ़ॉर्मैट में डेटा तैयार · आगे: राज्य NHM के ज़रिए', 'Today: data ready in its format · Next: through the State NHM')}</span>}
             </div>
             {p.rows && (

@@ -6,6 +6,30 @@ const Recognition = typeof window !== 'undefined' && (window.SpeechRecognition |
 let sarvam = false;
 export const setSarvam = (on) => { sarvam = Boolean(on) && typeof MediaRecorder !== 'undefined'; };
 export const sarvamOn = () => sarvam;
+// Chrome on laptops and Android shows words live as she speaks, so it is used when every chosen language is Hindi
+// or Hinglish. iPhones (all browsers there use Safari's engine) and other languages go to Sarvam.
+const isIOS = typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+let hindiOnly = true;
+export const setLangsForSpeech = (langs) => { hindiOnly = (langs || []).every((l) => l === 'hi' || l === 'hinglish'); };
+const useBrowser = () => Boolean(Recognition) && !isIOS && (hindiOnly || !sarvam);
+
+// One AudioContext, created or resumed inside the tap that starts listening: iPhones keep it silent otherwise.
+let audioCtx = null;
+const wakeAudio = () => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AC();
+  audioCtx.resume?.().catch(() => {});
+  return audioCtx;
+};
+// iPhones only let a page speak after a tap has started speech once; say nothing on the first tap to unlock it.
+if (typeof document !== 'undefined' && window.speechSynthesis) {
+  const unlock = () => {
+    try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* ignore */ }
+    document.removeEventListener('pointerdown', unlock, true);
+  };
+  document.addEventListener('pointerdown', unlock, true);
+}
 export const speechSupported = Boolean(Recognition) || typeof MediaRecorder !== 'undefined';
 
 // Which microphone to use. Empty means the computer's default (which on a Mac can be a nearby iPhone).
@@ -24,8 +48,14 @@ export async function listMics() {
   const all = await navigator.mediaDevices.enumerateDevices();
   return all.filter((d) => d.kind === 'audioinput' && d.deviceId !== 'default' && d.deviceId !== 'communications');
 }
-// Sarvam's live speech-to-text takes at most 30 s per clip, so long talk is sent in pieces.
+// Sarvam's live speech-to-text takes at most 30 s per clip. Each phrase is sent when she pauses, so text appears
+// a second or two after she stops talking; a piece is cut at 25 s if she never pauses.
 const CHUNK_MS = 25_000;
+const VOICE = 0.12; // meter level that counts as speech
+const QUIET = 0.06; // below this counts as a pause
+const PAUSE_MS = 700;
+const MIN_PIECE_MS = 1200;
+const NO_METER_MS = 5000; // if the level meter cannot run, send every 5 s instead
 
 // Live speech recognition with interim text, plus a mic level for the waveform.
 export function useSpeech(lang = 'hi-IN') {
@@ -42,26 +72,31 @@ export function useSpeech(lang = 'hi-IN') {
     if (!a) return;
     cancelAnimationFrame(a.raf);
     a.stream.getTracks().forEach((t) => t.stop());
-    a.ctx.close().catch(() => {});
+    a.src?.disconnect();
     audioRef.current = null;
+    levelRef.current = -1;
     setLevel(0);
   };
 
-  const startMeter = async () => {
+  const levelRef = useRef(-1);
+  const startMeter = async (ctx0) => {
     try {
       const stream = await openMic();
-      const ctx = new AudioContext();
+      const ctx = ctx0 || wakeAudio();
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
-      ctx.createMediaStreamSource(stream).connect(analyser);
+      const src = ctx.createMediaStreamSource(stream);
+      src.connect(analyser);
       const data = new Uint8Array(analyser.frequencyBinCount);
       const tick = () => {
         analyser.getByteFrequencyData(data);
         const avg = data.reduce((a, b) => a + b, 0) / data.length;
-        setLevel(Math.min(1, avg / 70));
+        const lv = Math.min(1, avg / 70);
+        levelRef.current = ctx.state === 'running' ? lv : -1;
+        setLevel(lv);
         audioRef.current.raf = requestAnimationFrame(tick);
       };
-      audioRef.current = { stream, ctx, raf: 0 };
+      audioRef.current = { stream, ctx, src, raf: 0 };
       tick();
     } catch { /* meter is decorative; recognition still works */ }
   };
@@ -73,9 +108,9 @@ export function useSpeech(lang = 'hi-IN') {
 
   // Sarvam path: record in pieces under 30 s, send each to our server, add the text as it comes back
   // (with an English line for languages other than Hindi and English).
-  const startSarvam = async () => {
-    setError(''); setListening(true);
-    await startMeter();
+  const startSarvam = async (ctx) => {
+    setError(''); setListening(true); setInterim('');
+    await startMeter(ctx);
     const stream = audioRef.current?.stream;
     if (!stream) { setListening(false); setError('microphone blocked'); return; }
     let stopped = false;
@@ -95,13 +130,26 @@ export function useSpeech(lang = 'hi-IN') {
     const piece = () => {
       const rec = new MediaRecorder(stream);
       const chunks = [];
+      const t0 = Date.now();
+      let voiced = false; let quietAt = 0;
       rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
-        clearTimeout(rec.timer);
-        if (chunks.length) send(chunks, (rec.mimeType || 'audio/webm').split(';')[0]);
+        clearTimeout(rec.timer); clearInterval(rec.watch);
+        // Pieces with no speech in them are dropped: nothing to transcribe, and it saves paid calls.
+        const meterOk = levelRef.current >= 0;
+        if (chunks.length && (voiced || !meterOk)) send(chunks, (rec.mimeType || 'audio/webm').split(';')[0]);
         if (!stopped) piece(); else { stopMeter(); finish(); }
       };
-      rec.timer = setTimeout(() => rec.state === 'recording' && rec.stop(), CHUNK_MS);
+      const cut = () => rec.state === 'recording' && rec.stop();
+      rec.timer = setTimeout(cut, CHUNK_MS);
+      // Watch the level: after speech, a short pause ends the phrase and sends it.
+      rec.watch = setInterval(() => {
+        const lv = levelRef.current;
+        const age = Date.now() - t0;
+        if (lv < 0) { if (age > NO_METER_MS) cut(); return; }
+        if (lv > VOICE) { voiced = true; quietAt = 0; if (!pending) setInterim('…'); }
+        else if (voiced && lv < QUIET) { quietAt = quietAt || Date.now(); if (Date.now() - quietAt > PAUSE_MS && age > MIN_PIECE_MS) cut(); }
+      }, 100);
       recRef.current = { stop: () => { stopped = true; if (rec.state === 'recording') rec.stop(); }, abort: () => { stopped = true; if (rec.state === 'recording') rec.stop(); } };
       rec.start();
     };
@@ -112,7 +160,12 @@ export function useSpeech(lang = 'hi-IN') {
 
   const start = useCallback((onFinal) => {
     onFinalRef.current = onFinal || (() => {});
-    if (sarvam) { startSarvam(); return; }
+    // Wake audio now, inside the tap, before anything awaits.
+    const ctx = typeof window !== 'undefined' ? wakeAudio() : null;
+    if (!useBrowser()) {
+      if (sarvam) { startSarvam(ctx); return; }
+      if (!Recognition) { setError(isIOS ? 'voice needs the Sarvam key on iPhone: use Type' : 'unsupported'); return; }
+    }
     if (!Recognition) { setError('unsupported'); return; }
     const rec = new Recognition();
     rec.lang = lang;
@@ -138,7 +191,7 @@ export function useSpeech(lang = 'hi-IN') {
     setError('');
     rec.start();
     setListening(true);
-    startMeter();
+    startMeter(ctx);
   }, [lang]);
 
   useEffect(() => () => { recRef.current?.abort?.(); stopMeter(); }, []);
@@ -155,7 +208,8 @@ export function speak(text, lang = 'hi-IN') {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     u.rate = 0.95;
-    const voice = synth.getVoices().find((v) => v.lang === lang) || synth.getVoices().find((v) => v.lang.startsWith('hi'));
+    const voices = synth.getVoices();
+    const voice = voices.find((v) => v.lang.replace('_', '-') === lang) || voices.find((v) => v.lang.startsWith('hi'));
     if (voice) u.voice = voice;
     u.onend = resolve;
     u.onerror = resolve;

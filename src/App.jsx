@@ -13,7 +13,7 @@ import Landing from './screens/Landing.jsx';
 import TabBar from './components/TabBar.jsx';
 import Tour from './components/Tour.jsx';
 import { UiLang } from './lib/i18n.js';
-import { setSarvam } from './lib/speech.js';
+import { setSarvam, setLangsForSpeech } from './lib/speech.js';
 import { ASHA, PATIENTS, HOUSES, loadVisits, saveVisits, loadLogin, saveLogin, loadCare, saveCare } from './lib/store.js';
 
 const TABBED = ['map', 'list', 'summary', 'portals', 'settings'];
@@ -45,6 +45,7 @@ export default function App() {
   const [tour, setTour] = useState(false);
   const patient = PATIENTS.find((p) => p.id === patientId);
 
+  useEffect(() => { setLangsForSpeech(langs); }, [langs]);
   useEffect(() => { saveVisits(visits); }, [visits]);
   useEffect(() => { saveCare(care); }, [care]);
   useEffect(() => { if (login) saveLogin({ ...login, langs, ui }); }, [login, langs, ui]);

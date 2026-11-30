@@ -5,3 +5,5 @@ dist
 .github
 *.md
 video
+print
+prototypes

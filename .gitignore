@@ -6,3 +6,9 @@ video/*.mp4
 video/stills*.png
 video/*.render.json
 video/_frames/
+video/out/
+video/screens/
+video/vo/
+video/vo_tts/
+video/vo_raw/
+video/gfx/

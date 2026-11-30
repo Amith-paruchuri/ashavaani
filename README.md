@@ -74,7 +74,7 @@ On the visit screen, press **नमूना आवाज़ · Sample** to play
 | Map | OpenStreetMap tiles through Leaflet | No |
 | Storage | Browser localStorage, nothing leaves the device except speech audio sent to the browser's recogniser | No |
 | AI second opinion | Same `SARVAM_API_KEY`: Sarvam's chat model reads each visit and adds concerns for the ASHA to check. It can never clear a rule's alert. Without the key the fixed rules work alone | Optional |
-| AI visit coach | Same `SARVAM_API_KEY`: flags talk that is not about the visit and suggests the next questions to ask. Without the key a fixed checklist suggests them | Optional |
+| Saheli, the intelligence layer | Same `SARVAM_API_KEY`: listens to the whole visit, keeps every complaint (not only the danger list, e.g. burning urine), flags red flags, asks the next questions out loud, and flags talk that is not about health. Without the key a fixed checklist suggests the questions | Optional |
 
 Chrome's speech recognition sends audio to Google's servers, so live voice needs internet. With `SARVAM_API_KEY` set (`SARVAM_API_KEY=... docker compose up --build`), the mic switches to Sarvam: the ASHA presses the mic, speaks in any of the 22 Indian languages, presses again, and the words appear. The Vercel link runs the same Sarvam route as a small server function (`api/stt.js`), with a per-visitor and daily limit. The GitHub Pages backup has no server, so it always uses the free browser voice.
 
